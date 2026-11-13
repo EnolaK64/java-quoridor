@@ -1,0 +1,69 @@
+@startuml
+
+package view{
+}
+
+package model{
+
+
+    class Board implements Observable{
+        -m_boardWidth : int
+        -m_boardLength : int
+        +getSlot(x,y) : Slot
+        +addObserver(observer : Observer)
+        -notifyObservers()
+    }
+    class Pawn{
+        +getPlayer() : Player
+    }
+
+
+
+    class Player{
+        -m_remainingPawns : int
+        -m_remainingWalls : int
+        +getRemainingPawns() : int
+        +getRemainingWalls() : int
+
+    }
+
+    class Slot{
+        - m_hasPawn : boolean
+        - m_hasWall : boolean
+        +getPawn() : Pawn
+        +getWall() : Wall
+    }
+
+    class Wall{
+        +getDirection(): Orientation
+    }
+
+    enum Orientation{
+        HORIZONTAL
+        VERTICAL
+    }
+
+    enum Direction{
+    NORTH
+    SOUTH
+    EAST
+    WEST
+}
+
+package controller{
+    class GameController{
+        -m_round : int
+
+    }
+
+
+}
+
+
+Board "-m_board" *--> "*" Slot
+Slot "-m_wall" *--> "1" Wall
+Slot "-m_pawn" *--> "1" Pawn
+Wall "-m_direction" *--> "1" Orientation
+Pawn "-m_player" *--> "1" Player
+Player "-m_startingSide" *--> "1" Direction
+@enduml
