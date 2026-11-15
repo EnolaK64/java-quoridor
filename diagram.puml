@@ -6,25 +6,14 @@ package view{
 package model{
 
 
-    class Board implements Observable{
+    class Board{
         -m_boardWidth : int
         -m_boardLength : int
+        +«create»(size : SizeBoard)
         +getSlot(x,y) : Slot
         +addObserver(observer : Observer)
         -notifyObservers()
-    }
-    class Pawn{
-        +getPlayer() : Player
-    }
-
-
-
-    class Player{
-        -m_remainingPawns : int
-        -m_remainingWalls : int
-        +getRemainingPawns() : int
-        +getRemainingWalls() : int
-
+        +movePawn()
     }
 
     class Slot{
@@ -32,6 +21,55 @@ package model{
         - m_hasWall : boolean
         +getPawn() : Pawn
         +getWall() : Wall
+    }
+    enum SizeBoard{
+        BIG = 11
+        SMALL = 9
+     }
+
+    interface MovingStrategy{
+        +getNextMove(board Board) : Action
+    }
+
+    class Action{
+        -m_movedPawn : boolean
+        -m_placedWall : boolean
+        -m_xPos : int
+        -m_yPos : int
+    }
+
+    class PlayerModel {
+        -m_remainingPawns : int
+        -m_remainingWalls : int
+        +getRemainingPawns() : int
+        +getRemainingWalls() : int
+    }
+
+    enum PlayerType{
+        HUMAN
+        BOT
+    }
+
+
+    class PawnStrategy implements MovingStrategy{
+        +getNextMove() : Action
+    }
+
+    class PawnModel{
+        +getPlayer() : PlayerModel
+
+    }
+
+    class PlayerStrategy implements MovingStrategy{
+        +getNextMove(board : Board) : Action
+    }
+
+    class GhostStrategy implements MovingStrategy{
+        +getNextMove(board : Board) : Action
+    }
+
+    class PacmanStrategy implements MovingStrategy{
+        +getNextMove(board : Board) : Action
     }
 
     class Wall{
@@ -50,20 +88,25 @@ package model{
     WEST
 }
 
-package controller{
-    class GameController{
-        -m_round : int
 
-    }
 
 
 }
 
-
+package controller{
+    class GameController{
+        -m_round : int
+        +movePawn()
+        +endTurn()
+    }
 Board "-m_board" *--> "*" Slot
+Board "-m_sizeBoard" *--> "1" SizeBoard
 Slot "-m_wall" *--> "1" Wall
-Slot "-m_pawn" *--> "1" Pawn
+Slot "-m_pawn" *--> "1" PawnModel
 Wall "-m_direction" *--> "1" Orientation
-Pawn "-m_player" *--> "1" Player
-Player "-m_startingSide" *--> "1" Direction
+PawnModel "-m_player" *--> "1" PlayerModel
+PlayerModel ..> "«uses»" Action
+MovingStrategy .up.> "«create»" Action
+PlayerModel "-m_playerType" *--> "1" PlayerType
+PlayerModel "-m_startingSide" *--> "1" Direction
 @enduml
