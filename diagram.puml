@@ -1,26 +1,48 @@
 @startuml
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+hide enum methods
+
+class Main{
+    +main(args : String[])
+}
 
 package view{
+    class window extends JFrame{
+        +«create»()
+    }
 }
 
 package model{
-
 
     class Board{
         -m_boardWidth : int
         -m_boardLength : int
         +«create»(size : SizeBoard)
+        '-notifyObservers()
+        '+addObserver(observer : Observer)
         +getSlot(x,y) : Slot
-        +addObserver(observer : Observer)
-        -notifyObservers()
         +movePawn()
+        +getBoardWidth() : int
+        +getBoardHeight() : int
+        +canMoveLeft(x : int,  y : int): boolean
+        +canMoveRight(x : int,  y : int): boolean
+        +canMoveUp(x : int,  y : int) : boolean
+        +canMoveDown(x : int,  y : int) : boolean
+        +canReach(x : int,  y : int, int destX, int destY) : boolean
+
     }
 
     class Slot{
         - m_hasPawn : boolean
         - m_hasWall : boolean
+        - m_hasPacGomme : boolean
+        +«create»()
         +getPawn() : Pawn
         +getWall() : Wall
+        +hasPacGomme() : boolean
+        +getWallOrientation() : Orientation
     }
     enum SizeBoard{
         BIG = 11
@@ -31,18 +53,33 @@ package model{
         +getNextMove(board Board) : Action
     }
 
+    class Vector2D{
+        -m_initX : int
+        -m_initY : int
+        -m_deltaX : int
+        -m_deltaY : int
+        +«create»(x,y, deltaX, deltaY)
+        +getX(): int
+        +getY(): int
+        +getDestX(): int
+        +getDestY(): int
+    }
+
     class Action{
-        -m_movedPawn : boolean
-        -m_placedWall : boolean
-        -m_xPos : int
-        -m_yPos : int
+        -m_wallPlaced : boolean
+        «create»(pawnMovement : Vector2D, wallOrientation : Orientation)
     }
 
     class PlayerModel {
-        -m_remainingPawns : int
         -m_remainingWalls : int
-        +getRemainingPawns() : int
+        «create»()
+        «create»(numberWall : int)
         +getRemainingWalls() : int
+    }
+
+    class PawnModel{
+        +«create»(player : PlayerModel)
+        +getPlayer() : PlayerModel
     }
 
     enum PlayerType{
@@ -50,25 +87,24 @@ package model{
         BOT
     }
 
-
     class PawnStrategy implements MovingStrategy{
+        +«create»()
         +getNextMove() : Action
     }
 
-    class PawnModel{
-        +getPlayer() : PlayerModel
-
-    }
-
     class PlayerStrategy implements MovingStrategy{
+        +«create»()
         +getNextMove(board : Board) : Action
     }
 
     class GhostStrategy implements MovingStrategy{
+        +«create»()
         +getNextMove(board : Board) : Action
     }
 
     class PacmanStrategy implements MovingStrategy{
+        -m_pacGommeEaten() : boolean
+        +«create»()
         +getNextMove(board : Board) : Action
     }
 
@@ -82,31 +118,42 @@ package model{
     }
 
     enum Direction{
-    NORTH
-    SOUTH
-    EAST
-    WEST
-}
-
-
-
-
+        NORTH
+        SOUTH
+        EAST
+        WEST
+    }
 }
 
 package controller{
     class GameController{
+        -m_playerTurn : boolean
         -m_round : int
         +movePawn()
         +endTurn()
+        +canPlace(x : int ,y : int) : boolean
+        +placeWall(x : int, y : int) : boolean
+
     }
+ }
 Board "-m_board" *--> "*" Slot
 Board "-m_sizeBoard" *--> "1" SizeBoard
+Board "«create»" ..> Slot
 Slot "-m_wall" *--> "1" Wall
 Slot "-m_pawn" *--> "1" PawnModel
-Wall "-m_direction" *--> "1" Orientation
+Wall "-m_direction" o--> "1" Orientation
 PawnModel "-m_player" *--> "1" PlayerModel
 PlayerModel ..> "«uses»" Action
 MovingStrategy .up.> "«create»" Action
 PlayerModel "-m_playerType" *--> "1" PlayerType
 PlayerModel "-m_startingSide" *--> "1" Direction
+Action "\n-m_wallOrientation" o--> "1" Orientation
+Action "-m_pawnMovement" *--> "1" Vector2D
+
+Main "«create»" ..> Board
+
+' questions:
+' pour movingStrategy demander si dire que l'interface crée une action c'est suffisant
+' pour les mouvements quand c'est au tour du joueur on peut utiliser une strategy ou l'autre solution (à montrer))
+' pour la classe Vector2D et PLayerModel je faire une fleche create parce qu'on instancie le vector dans le PlayerModel au moment de faire l'action
 @enduml
