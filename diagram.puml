@@ -9,22 +9,45 @@ class Main{
 }
 
 package view{
-    class Window extends JFrame implements .model.ObserverBoard, .model.ObserverTurn {
-        +«create»()
-        +updateHumanTurn()
-        +updateEndTurn(action : ActionPawn)
-        +updateEndTurn(action : Action)
+    class InterfacePanelFactory{
+        {static} getGameConfiguratorPanel() : JPanel
+        {static} getGamePanel() : JPanel
     }
 
+    class Window extends JFrame implements .model.GameObserver{
+            +«create»(controller : GameController)
+            +updateGameEnded()
+            +updateNewGame()
+        }
+
+       class GameConfiguratorPanel extends JPanel{
+           -m_startGameBtn : JButton
+           ' d'autres elements de l'interface
+       }
+
+        class GamePanel extends JPanel implements .model.TurnObserver, .model.GameObserver{
+            -m_board : JButton[]
+            -m_placeWallBtn : JButton
+            -m_movePawn : JButton
+            «create»(controller : GameController)
+            +updateHumanTurn()
+            +updateEndTurn(action : Action)
+            +updateGameEnded()
+            +updateNewGame()
+        }
 }
+
+
+Window ..> JPanel : <<uses>>
+Window ..> InterfacePanelFactory : <<calls>>
+
 
 package model{
 
     class Board{
         -m_gums : int
-        -m_boardWidth : int
-        -m_boardLength : int
-        +«create»(size : SizeBoard)
+        -m_boardSize : int
+        +«create»(size : int)
         -notifyObservers()
         +addObserver(observer : Observer)
         +getSlot(x,y) : Slot
@@ -39,6 +62,7 @@ package model{
         +hasVerticalWall(x: int, y : int): boolean
         +hasHorizontalWall(x: int, y : int): boolean
         +getRemainingGums() : int
+        +getOppositeDirection(direction : Direction) : Direction
         +isOnSide(pawn : PawnModel, direction : Direction) : boolean
     }
 
@@ -48,7 +72,26 @@ package model{
         +incrementRound(amount : int)
         +isGameEnded() : boolean
         +restartGame()
-        +setGameMode(gameMode : GameMode)
+        +setupNewGame(gameConfig : GameConfig)
+        +getPlayers() : Player[]
+        +getBoard() : Board
+        +getGameMode() : GameMode
+
+    }
+
+    interface GameObserver{
+        +updateNewGame()
+        +updateGameEnded()
+    }
+
+    class GameConfig{
+        -m_gameMode
+        -m_boardSize
+        -m_numberPlayer
+        +«create»(gameMode : GameMode, boardSize : BoardSize, numberPlayer : int)
+        +getBoardSize() : int
+        +getNumberPlayer() :
+        +getGameMode()
 
     }
 
@@ -85,9 +128,8 @@ package model{
         +getDestY(): int
     }
 
-    interface ObserverTurn{
+    interface TurnObserver{
         +updateHumanTurn()
-        +updateEndTurn(action : ActionPawn)
         +updateEndTurn(action : ActionWall)
     }
 
@@ -199,40 +241,44 @@ package model{
 
 package controller{
     class GameController{
+        +«create»(game : Game)
         +canReach(x : int, y : int)
         +movePawn(action : ActionPawn)
         +placeWall(action : ActionWall)
         +canPlace(x : int ,y : int)
     }
 
-    class GameModeController{
-        +setGameMode(gameMode : GameMode)
-    }
  }
-Board "-m_slots" o--> "*" Slot
-Board "-m_paws" o--> "*" PawnModel
-Board "-m_sizeBoard" *--> "1" SizeBoard
-Board "-m_observers" *--> "*" ObserverBoard
-Board "«creates»" ..> Slot
-Board "«uses»" ..> Vector2D
-PawnModel "«uses»" ..> Vector2D
-Slot "-m_wall" *--> "1" Wall
-Slot "-m_pawn" *--> "1" PawnModel
-Wall "-m_direction" o--> "1" Orientation
-PawnModel "-m_type" *--> "1" PawnType
-MovingStrategy .up.> "«creates»" Action
+Board "*" o--> "-m_slots" Slot
+Board "*" o--> "-m_paws" PawnModel
+Board ..> Slot : <<creates>>
+Board ..> Vector2D : <<use>>
+PawnModel ..> Vector2D : <<use>>
+Slot "1" *-->  "-m_wall" Wall
+Slot "1" *--> "-m_pawn" PawnModel
+Wall "1" o--> "-m_direction" Orientation
+PawnModel "1" *--> "-m_type" PawnType
+MovingStrategy .up.> Action : <<creates>>
+MovingStrategy .up.> Board : <<uses>>
 
-PlayerModel ..> "«uses»" Action
-PlayerModel "-m_startingSide" *--> "1" Direction
-PlayerModel "-m_pawn" o--> "*" PawnModel
-PlayerModel "-m_turnObservers" *--> model.ObserverTurn
-BotPlayer "-m_botStrategy" *--> MovingStrategy
-ActionPawn "-m_mouvement" o--> Vector2D
-Main "«creates»" ..> Board
-Main "«creates»" ..> GameController
-GameController "-m_board" o--> "1" Board
-Game "-m_players" o--> "*" PlayerModel
-Game "-m_gameMode" o--> "1" GameMode
+PlayerModel .left.> Action : <<use>>
+PlayerModel "1" *--> "-m_startingSide" Direction
+PlayerModel "*" o--> "-m_pawn" PawnModel
+PlayerModel "*" *--> "-m_turnObservers" model.TurnObserver
+BotPlayer "*" *--> "-m_botStrategy"MovingStrategy
+ActionPawn "1" o--> "-m_mouvement" Vector2D
+Main ..> Game : <<creates>>
+Main ..> GameController : <<creates>>
+Main ..> Window : <<creates>>
+GameController "1" o--> "-m_board" Game
+Game ..> Board : <<creates>>
+Game ..> PlayerModel : <<creates>>
+Game ..> GameConfig : <<uses>>
+Game "*" o--> "-m_players" PlayerModel
+Game "1" o--> "-m_gameMode" GameMode
+Game "*" o--> "-m_gameObservers" GameObserver
+Game "1" o--> "-m_board" Board
+Window ..> GameConfig : <<creates>>
 
 ' questions:
 ' pour movingStrategy demander si dire que l'interface crée une action c'est suffisant
