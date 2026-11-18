@@ -9,9 +9,11 @@ class Main{
 }
 
 package view{
-    class window extends JFrame implements .model.ObserverBoard{
+    class Window extends JFrame implements .model.ObserverBoard, .model.ObserverTurn {
         +«create»()
         +notifyAction(action : Action)
+        +notifyHumanTurn()
+        +notifyEndTurn()
     }
 }
 
@@ -36,7 +38,6 @@ package model{
         +hasVerticalWall(x: int, y : int): boolean
         +hasHorizontalWall(x: int, y : int): boolean
         +getRemainingGums() : int
-
     }
 
     class Slot{
@@ -72,9 +73,13 @@ package model{
         +getDestY(): int
     }
 
-    class ObserverBoard{
+    interface ObserverBoard{
         +notifyAction(action : Action)
+    }
 
+    interface ObserverTurn{
+        +notifyHumanTurn()
+        +notifyEndTurn()
     }
 
 
@@ -88,7 +93,7 @@ package model{
         «create»()
         «create»(numberWall : int)
         +getRemainingWalls() : int
-        +playTurn(board : Board) : Action
+        +playTurn(board : Board)
         +addPawn(pawn : PawnModel)
     }
 
@@ -103,7 +108,12 @@ package model{
         }
 
     class PawnModel{
+        -m_posX : int
+        -m_posY : int
         +«create»(type : PawnType)
+        +setPosition(vector : Vector2D)
+        +addObserver(observer : ObserverTurn)
+        -notifyObservers()
     }
 
     enum PlayerType{
@@ -154,31 +164,34 @@ package controller{
     class GameController{
         -m_playerTurn : boolean
         -m_round : int
-        +movePawn()
-        +endTurn()
+        +movePawn(vector : Vector2D)
+        +endTurn(action : Action)
         +canPlace(x : int ,y : int) : boolean
         +placeWall(x : int, y : int) : boolean
 
     }
  }
-Board "-m_board" *--> "*" Slot
+Board "-m_slots" o--> "*" Slot
+Board "-m_paws" o--> "*" PawnModel
 Board "-m_sizeBoard" *--> "1" SizeBoard
 Board "-m_observers" *--> "*" ObserverBoard
 Board "«creates»" ..> Slot
 Board "«uses»" ..> Vector2D
+PawnModel "«uses»" ..> Vector2D
 Slot "-m_wall" *--> "1" Wall
 Slot "-m_pawn" *--> "1" PawnModel
 Wall "-m_direction" o--> "1" Orientation
 PawnModel "-m_type" *--> "1" PawnType
-PlayerModel ..> "«uses»" Action
-
 MovingStrategy .up.> "«creates»" Action
-PlayerModel "-m_playerType" *--> "1" PlayerType
+
+PlayerModel ..> "«uses»" Action
+PlayerModel "-m_playerType" *-up-> "1" PlayerType
 PlayerModel "-m_startingSide" *--> "1" Direction
 PlayerModel "-m_pawn" o--> "*" PawnModel
+PlayerModel "-m_turnObservers" *--> model.ObserverTurn
+BotPlayer "-m_botStrategy" *--> MovingStrategy
 Action "\n-m_wallOrientation" o--> "1" Orientation
 Action "-m_pawnMovement" *--> "1" Vector2D
-BotPlayer "-m_botStrategy" *--> MovingStrategy
 Main "«creates»" ..> Board
 Main "«creates»" ..> GameController
 GameController "-m_board" o--> "1" Board
