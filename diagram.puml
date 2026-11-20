@@ -1,4 +1,4 @@
-@startuml
+@startuml diagram
 skinparam style strictuml
 skinparam classAttributeIconSize 0
 skinparam classFontStyle Bold
@@ -26,14 +26,16 @@ package view{
        }
 
         class GamePanel extends JPanel implements .model.TurnObserver, .model.GameObserver{
+            -m_walls[6]
             -m_board : JButton[]
             -m_placeWallBtn : JButton
-            -m_movePawn : JButton
+            -m_movePawnBtn : JButton
             «create»(controller : GameController)
             +updateHumanTurn()
             +updateEndTurn(action : Action)
             +updateGameEnded()
             +updateNewGame()
+            +addNewWallToPlace(wall : ActionWall)
         }
 }
 
@@ -80,6 +82,7 @@ package model{
         +getWinner() : Player
         +moveTo(action : ActionPawn)
         +placeWall(action : ActionWall)
+        +setWallPlacingStrategy(strategy : WallPlacingStrategy)
 
     }
 
@@ -221,7 +224,7 @@ package model{
          +getNextMove(board : Board) : Action
     }
 
-   
+
     class PacmanStrategy implements MovingStrategy{
         -m_pacGumEaten : boolean
         +«create»()
@@ -305,7 +308,10 @@ Window ..> GameConfig : <<creates>>
 Window ..> JPanel : <<uses>>
 Window ..> InterfacePanelFactory : <<calls>>
 ManualWallPlacing *--> "6\n-m_walls" ActionWall
-
+Window ..> GameConfig : <<creates>>
+GamePanel .up.> GameController : <<uses>>
+GamePanel .up.> ManualWallPlacing : <<creates>>
+GamePanel ..> SizeBoard : <<uses>>
 ' questions:
 ' pour movingStrategy demander si dire que l'interface crée une action c'est suffisant
 ' pour les mouvement : un model peut appeler un autre model ? Cas : PlayerModel appele sa strategie
