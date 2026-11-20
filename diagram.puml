@@ -16,7 +16,7 @@ package view{
 
     class Window extends JFrame implements .model.GameObserver{
             +«create»(controller : GameController)
-            +updateGameEnded()
+            +updateGameEnded(winner : Player)
             +updateNewGame()
         }
 
@@ -38,8 +38,7 @@ package view{
 }
 
 
-Window ..> JPanel : <<uses>>
-Window ..> InterfacePanelFactory : <<calls>>
+
 
 
 package model{
@@ -52,6 +51,7 @@ package model{
         +addObserver(observer : Observer)
         +getSlot(x,y) : Slot
         +movePawn(vector : Vector2D)
+        +placeWall(x : int, y: int, wall: Wall);
         +getBoardWidth() : int
         +getBoardHeight() : int
         +canMoveLeft(x : int,  y : int): boolean
@@ -76,12 +76,16 @@ package model{
         +getPlayers() : Player[]
         +getBoard() : Board
         +getGameMode() : GameMode
+        +getCurrentPlayer() : Player
+        +getWinner() : Player
+        +moveTo(action : ActionPawn)
+        +placeWall(action : ActionWall)
 
     }
 
     interface GameObserver{
         +updateNewGame()
-        +updateGameEnded()
+        +updateGameEnded(winner : Player)
     }
 
     class GameConfig{
@@ -90,8 +94,9 @@ package model{
         -m_numberPlayer
         +«create»(gameMode : GameMode, boardSize : BoardSize, numberPlayer : int)
         +getBoardSize() : int
-        +getNumberPlayer() :
-        +getGameMode()
+        +getNumberPlayer() : int
+        +getGameMode() : GameMode
+        +setPlacingStrategy(placingStrategy : WallPlacingStrategy)
 
     }
 
@@ -105,6 +110,7 @@ package model{
         +setPawn(pawn : PawnModel)
         +setWall(wall : Wall)
         +hasPacGum() : boolean
+        +useGum()
         +getWallOrientation() : Orientation
     }
     enum SizeBoard{
@@ -112,7 +118,24 @@ package model{
         SMALL = 9
      }
 
-    interface MovingStrategy{
+    interface WallPlacingStrategy{
+        +getWallsToPlace() : ActionWall[6]
+    }
+
+    class FixedWallPlacing implements WallPlacingStrategy{
+        +getWallsToPlace() : ActionWall[6]
+    }
+
+    class RandomWallPlacing implements WallPlacingStrategy{
+        +getWallsToPlace() : ActionWall[6]
+    }
+
+    class ManualWallPlacing implements WallPlacingStrategy{
+        +getWallsToPlace() : ActionWall[6]
+        +setWallsToPlace(walls : ActionWall[6]
+    }
+
+    interface MovingStrategy implements WallPlacingStrategy{
         +getNextMove(board : Board) : Action
     }
 
@@ -140,6 +163,8 @@ package model{
 
     class ActionWall extends Action{
         «create»(wall : Wall)
+        +getWallX() : int
+        +getWallY() : int
         +getOrientation() : Orientation
 
    }
@@ -173,7 +198,9 @@ package model{
     class PawnModel{
         -m_posX : int
         -m_posY : int
+        -m_pacmanLife : int
         +«create»(type : PawnType)
+        +decreaseLife() : int
         +setPosition(vector : Vector2D)
         +addObserver(observer : ObserverTurn)
         -notifyObservers()
@@ -245,40 +272,43 @@ package controller{
         +canReach(x : int, y : int)
         +movePawn(action : ActionPawn)
         +placeWall(action : ActionWall)
-        +canPlace(x : int ,y : int)
     }
 
  }
-Board "*" o--> "-m_slots" Slot
-Board "*" o--> "-m_paws" PawnModel
+Board o--> "*\n-m_slots" Slot
+Board o--> "*\n-m_paws" PawnModel
 Board ..> Slot : <<creates>>
 Board ..> Vector2D : <<use>>
 PawnModel ..> Vector2D : <<use>>
-Slot "1" *-->  "-m_wall" Wall
-Slot "1" *--> "-m_pawn" PawnModel
-Wall "1" o--> "-m_direction" Orientation
-PawnModel "1" *--> "-m_type" PawnType
+Slot *-->  "1\n-m_wall" Wall
+Slot *--> "1\n-m_pawn" PawnModel
+Wall o--> "1\n-m_direction" Orientation
+PawnModel *--> "1\n-m_type" PawnType
 MovingStrategy .up.> Action : <<creates>>
 MovingStrategy .up.> Board : <<uses>>
 
 PlayerModel .left.> Action : <<use>>
-PlayerModel "1" *--> "-m_startingSide" Direction
-PlayerModel "*" o--> "-m_pawn" PawnModel
-PlayerModel "*" *--> "-m_turnObservers" model.TurnObserver
-BotPlayer "*" *--> "-m_botStrategy"MovingStrategy
-ActionPawn "1" o--> "-m_mouvement" Vector2D
+PlayerModel *--> "1\n-m_startingSide" Direction
+PlayerModel o--> "*\n-m_pawn" PawnModel
+PlayerModel *--> "*\n-m_turnObservers" model.TurnObserver
+BotPlayer *--> "*\n-m_botStrategy"MovingStrategy
+ActionPawn o--> "1\n-m_mouvement" Vector2D
 Main ..> Game : <<creates>>
 Main ..> GameController : <<creates>>
 Main ..> Window : <<creates>>
-GameController "1" o--> "-m_board" Game
+GameController o--> "1\n-m_board" Game
 Game ..> Board : <<creates>>
 Game ..> PlayerModel : <<creates>>
 Game ..> GameConfig : <<uses>>
-Game "*" o--> "-m_players" PlayerModel
-Game "1" o--> "-m_gameMode" GameMode
-Game "*" o--> "-m_gameObservers" GameObserver
-Game "1" o--> "-m_board" Board
+Game o--> "*\n -m_players" PlayerModel
+Game o--> "1\n -m_gameMode" GameMode
+Game o--> "1\n-m_gameObservers" GameObserver
+Game o--> "1\n-m_board" Board
+Game o--> "1\n -m_placingStrategy" WallPlacingStrategy
 Window ..> GameConfig : <<creates>>
+Window ..> JPanel : <<uses>>
+Window ..> InterfacePanelFactory : <<calls>>
+ManualWallPlacing *--> "6\n-m_walls" ActionWall
 
 ' questions:
 ' pour movingStrategy demander si dire que l'interface crée une action c'est suffisant
