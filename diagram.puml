@@ -221,11 +221,7 @@ package model{
          +getNextMove(board : Board) : Action
     }
 
-    class Level3GhostStrategy implements MovingStrategy{
-        +«create»()
-        +getNextMove(board : Board) : Action
-    }
-
+   
     class PacmanStrategy implements MovingStrategy{
         -m_pacGumEaten : boolean
         +«create»()
