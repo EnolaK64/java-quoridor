@@ -198,7 +198,7 @@ package model{
         «create»(numberWall : int)
     }
 
-    classPawnModel{
+    class PawnModel{
         -m_posX : int
         -m_posY : int
         -m_pacmanLife : int
@@ -209,7 +209,7 @@ package model{
         -notifyObservers()
     }
 
-    classPawnModelStrategy implements MovingStrategy{
+    class PawnModelStrategy implements MovingStrategy{
         +«create»()
         +getNextMove(board : Board) : Action
     }
