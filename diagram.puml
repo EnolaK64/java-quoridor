@@ -14,9 +14,9 @@ package view{
         {static} getGamePanel() : JPanel
     }
 
-    class Window extends JFrame implements .model.GameObserver{
+    class GameWindow extends JFrame implements .model.GameObserver{
             +«create»(controller : GameController)
-            +updateGameEnded(winner : Player)
+            +updateGameEnded(winner :PlayerModel)
             +updateNewGame()
         }
 
@@ -50,17 +50,17 @@ package model{
         -m_boardSize : int
         +«create»(size : int)
         -notifyObservers()
-        +addObserver(observer : Observer)
+        +addObserver(observer : TurnObserver)
         +getSlot(x,y) : Slot
         +movePawn(vector : Vector2D)
-        +placeWall(x : int, y: int, wall: Wall);
+        +placeWall(x : int, y: int, wall: Wall)
         +getBoardWidth() : int
         +getBoardHeight() : int
         +canMoveLeft(x : int,  y : int): boolean
         +canMoveRight(x : int,  y : int): boolean
         +canMoveUp(x : int,  y : int) : boolean
         +canMoveDown(x : int,  y : int) : boolean
-        +canReach(x : int,  y : int, int destX, int destY) : boolean
+        +canReach(x : int, y : int, destX : int, destY : int) : boolean
         +hasVerticalWall(x: int, y : int): boolean
         +hasHorizontalWall(x: int, y : int): boolean
         +getRemainingGums() : int
@@ -75,11 +75,11 @@ package model{
         +isGameEnded() : boolean
         +restartGame()
         +setupNewGame(gameConfig : GameConfig)
-        +getPlayers() : Player[]
+        +getPlayers() :PlayerModel[]
         +getBoard() : Board
         +getGameMode() : GameMode
-        +getCurrentPlayer() : Player
-        +getWinner() : Player
+        +getCurrentPlayer() :PlayerModel
+        +getWinner() :PlayerModel
         +moveTo(action : ActionPawn)
         +placeWall(action : ActionWall)
         +setWallPlacingStrategy(strategy : WallPlacingStrategy)
@@ -88,14 +88,14 @@ package model{
 
     interface GameObserver{
         +updateNewGame()
-        +updateGameEnded(winner : Player)
+        +updateGameEnded(winner :PlayerModel)
     }
 
     class GameConfig{
         -m_gameMode
         -m_boardSize
         -m_numberPlayer
-        +«create»(gameMode : GameMode, boardSize : BoardSize, numberPlayer : int)
+        +«create»(gameMode : GameMode, boardSize : SizeBoard, numberPlayer : int)
         +getBoardSize() : int
         +getNumberPlayer() : int
         +getGameMode() : GameMode
@@ -108,7 +108,7 @@ package model{
         - m_hasWall : boolean
         - m_hasPacGum : boolean
         +«create»()
-        +getPawn() : Pawn
+        +getPawn() :PawnModel
         +getWall() : Wall
         +setPawn(pawn : PawnModel)
         +setWall(wall : Wall)
@@ -135,7 +135,7 @@ package model{
 
     class ManualWallPlacing implements WallPlacingStrategy{
         +getWallsToPlace() : ActionWall[6]
-        +setWallsToPlace(walls : ActionWall[6]
+        +setWallsToPlace(walls : ActionWall[6])
     }
 
     interface MovingStrategy implements WallPlacingStrategy{
@@ -156,7 +156,7 @@ package model{
 
     interface TurnObserver{
         +updateHumanTurn()
-        +updateEndTurn(action : ActionWall)
+        +updateEndTurn(action : Action)
     }
 
 
@@ -173,7 +173,7 @@ package model{
    }
 
     class ActionPawn extends Action{
-        «create»(pawn : Pawn)
+        «create»(pawn :PawnModel)
         +getMovement() : Vector2D
    }
 
@@ -183,12 +183,12 @@ package model{
         «create»(numberWall : int)
         +getRemainingWalls() : int
         +playTurn(board : Board)
-        +addPawn(pawn : PawnModel)
+        +addPawn(pawn :PawnModelModel)
         -notifyObservers()
         +getWiningSide() : Direction
     }
 
-    abstract class HumanPlayer extends PlayerModel{
+    class HumanPlayer extends PlayerModel{
         «create»()
         «create»(numberWall : int)
     }
@@ -198,18 +198,18 @@ package model{
         «create»(numberWall : int)
     }
 
-    class PawnModel{
+    classPawnModel{
         -m_posX : int
         -m_posY : int
         -m_pacmanLife : int
         +«create»(type : PawnType)
         +decreaseLife() : int
         +setPosition(vector : Vector2D)
-        +addObserver(observer : ObserverTurn)
+        +addObserver(observer : TurnObserver)
         -notifyObservers()
     }
 
-    class PawnStrategy implements MovingStrategy{
+    classPawnModelStrategy implements MovingStrategy{
         +«create»()
         +getNextMove(board : Board) : Action
     }
@@ -294,21 +294,20 @@ BotPlayer *--> "*\n-m_botStrategy"MovingStrategy
 ActionPawn o--> "1\n-m_mouvement" Vector2D
 Main ..> Game : <<creates>>
 Main ..> GameController : <<creates>>
-Main ..> Window : <<creates>>
-GameController o--> "1\n-m_board" Game
+Main ..> GameWindow : <<creates>>
+GameController o--> "1\n-m_game" Game
 Game ..> Board : <<creates>>
 Game ..> PlayerModel : <<creates>>
 Game ..> GameConfig : <<uses>>
 Game o--> "*\n -m_players" PlayerModel
 Game o--> "1\n -m_gameMode" GameMode
-Game o--> "1\n-m_gameObservers" GameObserver
+Game o--> "*\n-m_gameObservers" GameObserver
 Game o--> "1\n-m_board" Board
 Game o--> "1\n -m_placingStrategy" WallPlacingStrategy
-Window ..> GameConfig : <<creates>>
-Window ..> JPanel : <<uses>>
-Window ..> InterfacePanelFactory : <<calls>>
+GameWindow ..> GameConfig : <<creates>>
+GameWindow ..> JPanel : <<uses>>
+GameWindow ..> InterfacePanelFactory : <<calls>>
 ManualWallPlacing *--> "6\n-m_walls" ActionWall
-Window ..> GameConfig : <<creates>>
 GamePanel .up.> GameController : <<uses>>
 GamePanel .up.> ManualWallPlacing : <<creates>>
 GamePanel ..> SizeBoard : <<uses>>
