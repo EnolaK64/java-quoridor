@@ -183,7 +183,7 @@ package model{
         «create»(numberWall : int)
         +getRemainingWalls() : int
         +playTurn(board : Board)
-        +addPawn(pawn :PawnModelModel)
+        +addPawn(pawn :PawnModel)
         -notifyObservers()
         +getWiningSide() : Direction
     }
@@ -209,7 +209,7 @@ package model{
         -notifyObservers()
     }
 
-    class PawnModelStrategy implements MovingStrategy{
+    class PawnStrategy implements MovingStrategy{
         +«create»()
         +getNextMove(board : Board) : Action
     }
