@@ -8,7 +8,7 @@ Ce document présente les principaux choix architecturaux et de conception reten
 
 Pour respecter l'architecture MVC le `model` ne doit pas dépendre directement des composants graphiques (`view`), la communication des événements du jeu vers l'affichage repose sur le patron de conception **Observer**.
 
-- **Observation de l'état global de la partie (`GameObserver`)** : des classes telles que `Window` et `GamePanel` implémentent `GameObserver` afin d'être notifiées des changements majeurs du cycle de vie de la partie (`updateNewGame()`, `updateGameEnded(...)`). La vue peut ainsi réagir de manière réactive sans que la logique du jeu ait à connaître l'implémentation concrète de l'interface.
+- **Observation de l'état global de la partie (`GameObserver`)** : des classes telles que `GameWindow` et `GamePanel` implémentent `GameObserver` afin d'être notifiées des changements majeurs du cycle de vie de la partie (`updateNewGame()`, `updateGameEnded(...)`). La vue peut ainsi réagir de manière réactive sans que la logique du jeu ait à connaître l'implémentation concrète de l'interface.
 - **Observation du tour de jeu (`TurnObserver`)** : la classe `GamePanel` implémente également `TurnObserver` pour signaler à la couche de présentation qu'une action est attendue ou qu'un tour vient de s'achever (`updateHumanTurn()`, `updateEndTurn(...)`).
 - **Avantage architectural** : ce mécanisme limite le couplage entre le modèle et la vue, facilite l'évolution de l'interface utilisateur.
 
