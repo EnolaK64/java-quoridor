@@ -312,8 +312,5 @@ Window ..> GameConfig : <<creates>>
 GamePanel .up.> GameController : <<uses>>
 GamePanel .up.> ManualWallPlacing : <<creates>>
 GamePanel ..> SizeBoard : <<uses>>
-' questions:
-' pour movingStrategy demander si dire que l'interface crée une action c'est suffisant
-' pour les mouvement : un model peut appeler un autre model ? Cas : PlayerModel appele sa strategie
-' pour la classe Vector2D et PLayerModel je faire une fleche create parce qu'on instancie le vector dans le PlayerModel au moment de faire l'action
+
 @enduml
