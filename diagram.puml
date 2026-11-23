@@ -56,10 +56,7 @@ package model{
         +placeWall(x : int, y: int, wall: Wall)
         +getBoardWidth() : int
         +getBoardHeight() : int
-        +canMoveLeft(x : int,  y : int): boolean
-        +canMoveRight(x : int,  y : int): boolean
-        +canMoveUp(x : int,  y : int) : boolean
-        +canMoveDown(x : int,  y : int) : boolean
+        +canMove(x : int,  y : int, direction : Direction): boolean
         +canReach(x : int, y : int, destX : int, destY : int) : boolean
         +hasVerticalWall(x: int, y : int): boolean
         +hasHorizontalWall(x: int, y : int): boolean
@@ -184,7 +181,8 @@ package model{
         +getRemainingWalls() : int
         +playTurn(board : Board)
         +addPawn(pawn :PawnModel)
-        -notifyObservers()
+        #notifyHumanTurn()
+        #notifyEndTurn(action : Action)
         +getWiningSide() : Direction
     }
 
@@ -205,6 +203,8 @@ package model{
         +«create»(type : PawnType)
         +decreaseLife() : int
         +setPosition(vector : Vector2D)
+        +getX() : int
+        +getY() : int
         +addObserver(observer : TurnObserver)
         -notifyObservers()
     }
