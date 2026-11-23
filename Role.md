@@ -1,0 +1,34 @@
+# Khosgerel
+
+Game
+Player
+BotPlayer
+MovingStrategy
+Level1GhostStrategy
+PacmanStrategy
+PawnStrategy
+Level1GhostStrategy
+HumanPlayer
+PawnModel
+PawnType
+Vector2D
+TurnObserver
+GameController
+
+
+# Kevin
+View Package:
+GameWindow
+InterfacePanelFactory
+GamePanel
+GameConfiguratorPanel
+Wall
+WallPlacingStrategy
+Board
+Slot
+FixedWallPlacing
+RandomWallPlacing
+ManualWallPlacing
+ActionWall
+GameConfig
+GameObserver
