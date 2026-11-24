@@ -39,10 +39,6 @@ package view{
         }
 }
 
-
-
-
-
 package model{
 
     class Board{
@@ -51,15 +47,14 @@ package model{
         +«create»(size : int)
         -notifyObservers()
         +addObserver(observer : TurnObserver)
-        +getSlot(x,y) : Slot
-        +movePawn(vector : Vector2D)
-        +placeWall(x : int, y: int, wall: Wall)
+        +getSlot(position : Position) : Slot
+        +movePawn(startPosition : Position, endPosition : Position)
+        +placeWall(position : Position, wall: Wall)
         +getBoardWidth() : int
         +getBoardHeight() : int
-        +canMove(x : int,  y : int, direction : Direction): boolean
-        +canReach(x : int, y : int, destX : int, destY : int) : boolean
-        +hasVerticalWall(x: int, y : int): boolean
-        +hasHorizontalWall(x: int, y : int): boolean
+        +canMove(position : Position, direction : Direction): boolean
+        +canReach(startingPos : Position, destPos : Position) : boolean
+        +hasWall(position : Position, orientation : Orientation): boolean
         +getRemainingGums() : int
         +getOppositeDirection(direction : Direction) : Direction
         +isOnSide(pawn : PawnModel, direction : Direction) : boolean
@@ -139,16 +134,13 @@ package model{
         +getNextMove(board : Board) : Action
     }
 
-    class Vector2D{
-        -m_initX : int
-        -m_initY : int
-        -m_deltaX : int
-        -m_deltaY : int
-        +«create»(x : int, y : int, deltaX : int , deltaY : int)
+    class Position{
+        -m_posX : int
+        -m_posY : int
+        +«create»(x : int, y : int)
         +getX(): int
         +getY(): int
-        +getDestX(): int
-        +getDestY(): int
+        +getPosAsIndex() : int
     }
 
     interface TurnObserver{
@@ -163,15 +155,14 @@ package model{
 
     class ActionWall extends Action{
         «create»(wall : Wall)
-        +getWallX() : int
-        +getWallY() : int
+        +getWallPosition() : Position
         +getOrientation() : Orientation
 
    }
 
     class ActionPawn extends Action{
-        «create»(pawn :PawnModel)
-        +getMovement() : Vector2D
+        «create»(pawn : PawnModel, destination : Position)
+        +getDestination() : Position
    }
 
     abstract class PlayerModel {
@@ -197,14 +188,11 @@ package model{
     }
 
     class PawnModel{
-        -m_posX : int
-        -m_posY : int
         -m_pacmanLife : int
         +«create»(type : PawnType)
         +decreaseLife() : int
-        +setPosition(vector : Vector2D)
-        +getX() : int
-        +getY() : int
+        +getPosition() : Position
+        +setPosition(newPosition : Position)
         +addObserver(observer : TurnObserver)
         -notifyObservers()
     }
@@ -233,12 +221,9 @@ package model{
     }
 
     class Wall{
-        -m_posX : int
-        -m_posY : int
         +getDirection(): Orientation
-        +getX() : int
-        +getY() : int
-        +setPosition(x : int, y : int )
+        +getPosition() : Position
+        +setPosition(pos : Position)
     }
 
     enum Orientation{
@@ -268,7 +253,7 @@ package model{
 package controller{
     class GameController{
         +«create»(game : Game)
-        +canReach(x : int, y : int)
+        +canReach(position : Position)
         +movePawn(action : ActionPawn)
         +placeWall(action : ActionWall)
     }
@@ -282,7 +267,9 @@ PawnModel ..> Vector2D : <<use>>
 Slot *-->  "1\n-m_wall" Wall
 Slot *--> "1\n-m_pawn" PawnModel
 Wall o--> "1\n-m_direction" Orientation
+Wall o--> "1\n-m_position" Position
 PawnModel *--> "1\n-m_type" PawnType
+PawnModel *--> "1\n-m_position" Position
 MovingStrategy .up.> Action : <<creates>>
 MovingStrategy .up.> Board : <<uses>>
 
@@ -291,7 +278,8 @@ PlayerModel *--> "1\n-m_startingSide" Direction
 PlayerModel o--> "*\n-m_pawn" PawnModel
 PlayerModel *--> "*\n-m_turnObservers" model.TurnObserver
 BotPlayer *--> "*\n-m_botStrategy"MovingStrategy
-ActionPawn o--> "1\n-m_mouvement" Vector2D
+ActionPawn o--> "1\n-m_destination" Position
+Action o--> "1\n -m_position" Position
 Main ..> Game : <<creates>>
 Main ..> GameController : <<creates>>
 Main ..> GameWindow : <<creates>>
