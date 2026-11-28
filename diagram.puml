@@ -130,9 +130,9 @@ package model{
         +setWallsToPlace(walls : ActionWall[6])
     }
 
-    interface MovingStrategy implements WallPlacingStrategy{
-        +getNextMove(board : Board) : Action
-    }
+'    interface MovingStrategy implements WallPlacingStrategy{
+'        +getNextMove(board : Board) : Action
+'    }
 
     class Position{
         -m_posX : int
@@ -175,50 +175,58 @@ package model{
         #notifyHumanTurn()
         #notifyEndTurn(action : Action)
         +getWiningSide() : Direction
+        +getColor() : Color
     }
 
-    class HumanPlayer extends PlayerModel{
-        «create»()
+    class PacmanPlayer extends PlayerModel{
         «create»(numberWall : int)
     }
 
-    abstract class BotPlayer extends PlayerModel{
-        «create»()
+    class GhostPlayer extends PlayerModel{
         «create»(numberWall : int)
     }
 
-    class PawnModel{
-        -m_pacmanLife : int
-        +«create»(type : PawnType)
-        +decreaseLife() : int
-        +getPosition() : Position
-        +setPosition(newPosition : Position)
-        +addObserver(observer : TurnObserver)
-        -notifyObservers()
+    class PawnPlayer extends PlayerModel{
+        «create»(numberWall : int)
     }
 
-    class PawnStrategy implements MovingStrategy{
-        +«create»()
-        +getNextMove(board : Board) : Action
-    }
+'    abstract class BotPlayer extends PlayerModel{
+'        «create»()
+'        «create»(numberWall : int)
+'    }
 
-    class Level1GhostStrategy implements MovingStrategy{
-         +«create»()
-         +getNextMove(board : Board) : Action
-    }
+'    class PawnModel{
+'        -m_pacmanLife : int
+'        +«create»(type : PawnType)
+'        +decreaseLife() : int
+'        +getPosition() : Position
+'        +setPosition(newPosition : Position)
+'        +addObserver(observer : TurnObserver)
+'        -notifyObservers()
+'    }
+'
+'    class PawnStrategy implements MovingStrategy{
+'        +«create»()
+'        +getNextMove(board : Board) : Action
+'    }
 
-    class Level2GhostStrategy implements MovingStrategy{
-         +«create»()
-         +getNextMove(board : Board) : Action
-    }
+'    class Level1GhostStrategy implements MovingStrategy{
+'         +«create»()
+'         +getNextMove(board : Board) : Action
+'    }
 
+'    class Level2GhostStrategy implements MovingStrategy{
+'         +«create»()
+'         +getNextMove(board : Board) : Action
+'    }
 
-    class PacmanStrategy implements MovingStrategy{
-        -m_pacGumEaten : boolean
-        +«create»()
-        +getNextMove(board : Board) : Action
-        +eatGum()
-    }
+'
+'    class PacmanStrategy implements MovingStrategy{
+'        -m_pacGumEaten : boolean
+'        +«create»()
+'        +getNextMove(board : Board) : Action
+'        +eatGum()
+'    }
 
     class Wall{
         +getDirection(): Orientation
@@ -270,14 +278,14 @@ Wall o--> "1\n-m_direction" Orientation
 Wall o--> "1\n-m_position" Position
 PawnModel *--> "1\n-m_type" PawnType
 PawnModel *--> "1\n-m_position" Position
-MovingStrategy .up.> Action : <<creates>>
-MovingStrategy .up.> Board : <<uses>>
+'MovingStrategy .up.> Action : <<creates>>
+'MovingStrategy .up.> Board : <<uses>>
 
 PlayerModel .left.> Action : <<use>>
 PlayerModel *--> "1\n-m_startingSide" Direction
 PlayerModel o--> "*\n-m_pawn" PawnModel
 PlayerModel *--> "*\n-m_turnObservers" model.TurnObserver
-BotPlayer *--> "*\n-m_botStrategy"MovingStrategy
+'BotPlayer *--> "*\n-m_botStrategy"MovingStrategy
 ActionPawn o--> "1\n-m_destination" Position
 Action o--> "1\n -m_position" Position
 Main ..> Game : <<creates>>

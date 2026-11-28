@@ -2,18 +2,20 @@
 
 Game
 Player
-BotPlayer
-MovingStrategy
-Level1GhostStrategy
-PacmanStrategy
-PawnStrategy
-Level1GhostStrategy
 HumanPlayer
 PawnModel
 PawnType
 Vector2D
 TurnObserver
 GameController
+
+MovingStrategy
+Level1GhostStrategy
+PacmanStrategy
+BotPlayer
+PawnStrategy
+Level1GhostStrategy
+
 
 
 # Kevin
