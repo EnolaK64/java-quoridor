@@ -17,5 +17,8 @@ public class Position {
     public int getY() {
         return m_posY;
     }
-    
+
+    public boolean Y() {
+        return false;
+    }
 }
