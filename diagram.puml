@@ -42,7 +42,6 @@ package model{
         -m_gumsOnBoard : boolean[]
         -m_boardSize : int
         +«create»(size : int)
-'        +getSlot(position : Position) : Slot
         +movePawn(startPosition : Position, endPosition : Position)
         +placeWall(position : Position, Orientation orientation)
         +getBoardWidth() : int
@@ -53,6 +52,9 @@ package model{
         +getRemainingGums() : int
         +getOppositeSide(side : Side) : Side
         +isOnSide(pawn : PawnModel, side : Side) : boolean
+        +posToIndex(pos : Position) : int
+        +posInsideBoard(pos : Position) : boolean
+        +hasPawn(Position position) : boolean
     }
 
     class Game{
@@ -228,6 +230,7 @@ package model{
 '    }
 
     enum Orientation{
+        NONE
         HORIZONTAL
         VERTICAL
     }
