@@ -39,7 +39,7 @@ package model{
 
     class Board{
         -m_gums : int
-        -m_gumsOnBoard : boolean
+        -m_gumsOnBoard : boolean[]
         -m_boardSize : int
         +«create»(size : int)
 '        +getSlot(position : Position) : Slot
