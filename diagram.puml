@@ -71,6 +71,7 @@ package model{
         +moveTo(action : ActionPawn)
         +placeWall(action : ActionWall)
         +setWallPlacingStrategy(strategy : WallPlacingStrategy)
+        +addObserver()
         -notifyNewGame()
         -notifyGameEnded(winner :PlayerModel)
     }
