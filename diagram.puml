@@ -167,14 +167,19 @@ package model{
         -m_swingColor : Color
         «create»()
         «create»(numberWall : int)
+        +getPosition() : Position
+        +getMaxSteps() : int
+
         +getRemainingWalls() : int
         +playTurn(board : Board)
         #notifyHumanTurn()
         +getStartingSide() : Side
         +getColor() : Color
+        +isGumEaten() : boolean
     }
 
     class PacmanPlayer extends PlayerModel{
+        -m_gumEaten : boolean
         «create»(numberWall : int)
     }
 
@@ -224,11 +229,11 @@ package model{
 '        +eatGum()
 '    }
 
-'    class Wall{
-'        +getDirection(): Orientation
-'        +getPosition() : Position
-'        +setPosition(pos : Position)
-'    }
+    class Wall{
+        +getDirection(): Orientation
+        +getPosition() : Position
+        +setPosition(pos : Position)
+    }
 
     enum Orientation{
         NONE
@@ -267,12 +272,11 @@ package controller{
 'Board o--> "*\n-m_slots" Slot
 'Board o--> "*\n-m_paws" PawnModel
 'Board ..> Slot : <<creates>>
-Board o--> "*\n-m_walls" Orientation
 Board o--> "*\n-m_pawns" PlayerModel
-'Slot *-->  "1\n-m_wall" Wall
+Board *-->  "*\n-m_walls" Wall
 'Slot *--> "1\n-m_pawn" PawnModel
-'Wall o--> "1\n-m_direction" Orientation
-'Wall o--> "1\n-m_position" Position
+Wall o--> "1\n-m_direction" Orientation
+Wall o--> "1\n-m_position" Position
 'PawnModel *--> "1\n-m_type" PawnType
 'PawnModel *--> "1\n-m_position" Position
 'MovingStrategy .up.> Action : <<creates>>
@@ -281,6 +285,7 @@ Board o--> "*\n-m_pawns" PlayerModel
 PlayerModel *--> "1\n-m_startingSide" Side
 'PlayerModel o--> "*\n-m_pawn" PawnModel
 PlayerModel *--> "*\n-m_turnObservers" model.TurnObserver
+PlayerModel *--> "*\n-m_position" Position
 'BotPlayer *--> "*\n-m_botStrategy"MovingStrategy
 'ActionPawn o--> "1\n-m_destination" Position
 'Action o--> "1\n -m_position" Position
