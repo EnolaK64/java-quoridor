@@ -4,13 +4,13 @@ import java.util.ArrayList;
 
 
 public class Board {
-
+    
     private int m_gum;
     private int m_boardSize;
-    private ArrayList<PawnModel> m_pawns = new ArrayList<>();
+    private ArrayList<PlayerModel> m_pawns = new ArrayList<>();
     private ArrayList<Orientation> m_walls = new ArrayList<>();
     private ArrayList<Boolean> m_gumsOnBoard = new ArrayList<>();
-
+    
     public Board(int size) {
         m_boardSize = size;
         for (int i = 0; i < m_boardSize; i++) {
@@ -20,23 +20,23 @@ public class Board {
             m_gum = 0;
         }
     }
-
+    
     public void movePawn(Position startingPosition, Position endPosition) {
-
+    
     }
-
+    
     public void placeWall(Position position, Orientation orientation) {
-
+    
     }
-
+    
     public int getBoardWidth() {
         return m_boardSize;
     }
-
+    
     public int getBoardHeight() {
         return m_boardSize;
     }
-
+    
     public boolean canMove(Position position, Side side) {
         Position pos1ToCheck = null;
         Position pos2ToCheck = null;
@@ -62,7 +62,7 @@ public class Board {
                 pos2ToCheck = new Position(position.getX(), position.getY() - 1);
                 orientationToCheck = Orientation.VERTICAL;
                 break;
-
+            
             case WEST:
                 destPosition = new Position(position.getX() - 1, position.getY());
                 pos1ToCheck = new Position(position.getX() - 1, position.getY() - 1);
@@ -70,35 +70,35 @@ public class Board {
                 orientationToCheck = Orientation.VERTICAL;
                 break;
         }
-
+        
         if (!posInsideBoard(destPosition) || !posInsideBoard(pos1ToCheck) || !posInsideBoard(pos2ToCheck)) {
             return false;
         }
-
+        
         if (!hasPawn(destPosition)) {
             return false;
         }
-
+        
         return !hasWall(pos1ToCheck, orientationToCheck) &&
                 !hasWall(pos2ToCheck, orientationToCheck);
     }
-
-
+    
+    
     public boolean canReach(Position startingPos, Position destPos) {
-
+        return false;
     }
-
+    
     public boolean hasWall(Position position, Orientation orientation) {
         if (posInsideBoard(position)) {
             return (m_walls.get(posToIndex(position)) == orientation);
         }
         return false;
     }
-
+    
     public int getRemainingGums() {
         return m_gum;
     }
-
+    
     public Side getOppositeDirection(Side side) {
         return switch (side) {
             case Side.NORTH -> Side.SOUTH;
@@ -107,8 +107,8 @@ public class Board {
             case Side.SOUTH -> Side.NORTH;
         };
     }
-
-    public boolean isOnSide(PawnModel pawn, Side side) {
+    
+    public boolean isOnSide(PlayerModel pawn, Side side) {
         return switch (side) {
             case Side.NORTH -> pawn.getY() == 0;
             case Side.SOUTH -> pawn.getY() == getBoardHeight() - 1;
@@ -116,20 +116,20 @@ public class Board {
             case Side.EAST -> pawn.getX() == getBoardWidth() - 1;
         };
     }
-
+    
     public int posToIndex(Position pos) {
-        return pos.getX() * getBoardWidth() + pos.getX();
+        return pos.getY() * getBoardWidth() + pos.getX();
     }
-
+    
     public boolean posInsideBoard(Position pos) {
         return (pos.getX() >= 0 && pos.getY() >= 0) && (pos.getX() < getBoardWidth() && pos.getY() < getBoardHeight());
     }
-
+    
     public boolean hasPawn(Position position) {
         if (!posInsideBoard(position)) {
             return false;
         }
         return m_pawns.get(posToIndex(position)) == null;
     }
-
+    
 }

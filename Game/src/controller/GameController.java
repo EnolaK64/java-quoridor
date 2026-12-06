@@ -2,5 +2,5 @@ package controller;
 
 public class GameController {
     
-    public
+    public GameController(){};
 }
