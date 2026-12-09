@@ -51,7 +51,7 @@ package model{
         +hasWall(position : Position, orientation : Orientation): boolean
         +getRemainingGums() : int
         +getOppositeSide(side : Side) : Side
-        +isOnSide(pawn : PawnModel, side : Side) : boolean
+        +isOnSide(player : PlayerModel, side : Side) : boolean
         +posToIndex(pos : Position) : int
         +posInsideBoard(pos : Position) : boolean
         +hasPawn(Position position) : boolean
