@@ -55,6 +55,7 @@ package model{
         +posToIndex(pos : Position) : int
         +posInsideBoard(pos : Position) : boolean
         +hasPawn(Position position) : boolean
+        +addPawn(player : PlayerModel, initialPos : Position)
     }
 
     class Game{
