@@ -263,6 +263,7 @@ package model{
 package controller{
     class GameController{
         +«create»(game : Game)
+        +setupNewGame();
         +canReach(position : Position)
         +movePawn(action : ActionPawn)
         +placeWall(action : ActionWall)

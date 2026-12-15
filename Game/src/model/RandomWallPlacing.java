@@ -1,4 +1,9 @@
 package model;
 
-public class RandomWallPlacing {
+public class RandomWallPlacing implements WallPlacingStrategy{
+    public ActionWall[] getWallsToPlace(){
+        return null;
+        // à compléter
+    }
+    
 }

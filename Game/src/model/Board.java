@@ -22,7 +22,7 @@ public class Board {
     }
     
     public void movePawn(Position startingPosition, Position endPosition) {
-    
+        m_pawns
     }
     
     public void placeWall(Position position, Orientation orientation) {
@@ -130,6 +130,10 @@ public class Board {
             return false;
         }
         return m_pawns.get(posToIndex(position)) == null;
+    }
+    
+    public void addPawn(PlayerModel pawn, Position pos){
+    
     }
     
 }
