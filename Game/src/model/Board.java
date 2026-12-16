@@ -9,20 +9,19 @@ public class Board {
     private int m_boardSize;
     private ArrayList<PlayerModel> m_pawns = new ArrayList<>();
     private ArrayList<Orientation> m_walls = new ArrayList<>();
-    private ArrayList<Boolean> m_gumsOnBoard = new ArrayList<>();
+    private ArrayList<Position> m_gumsOnBoard = new ArrayList<>();
     
     public Board(int size) {
         m_boardSize = size;
         for (int i = 0; i < m_boardSize; i++) {
             m_walls.add(Orientation.NONE);
             m_pawns.add(null);
-            m_gumsOnBoard.add(false);
             m_gum = 0;
         }
     }
     
     public void movePawn(Position startingPosition, Position endPosition) {
-        m_pawns
+    
     }
     
     public void placeWall(Position position, Orientation orientation) {
@@ -105,6 +104,7 @@ public class Board {
             case Side.EAST -> Side.WEST;
             case Side.WEST -> Side.EAST;
             case Side.SOUTH -> Side.NORTH;
+            case Side.MIDDLE -> Side.MIDDLE;
         };
     }
     
@@ -114,6 +114,7 @@ public class Board {
             case Side.SOUTH -> pawn.getY() == getBoardHeight() - 1;
             case Side.WEST -> pawn.getX() == 0;
             case Side.EAST -> pawn.getX() == getBoardWidth() - 1;
+            case Side.MIDDLE -> pawn.getX() == m_boardSize/2 && pawn.getY() == m_boardSize/2;
         };
     }
     
@@ -132,8 +133,48 @@ public class Board {
         return m_pawns.get(posToIndex(position)) == null;
     }
     
-    public void addPawn(PlayerModel pawn, Position pos){
-    
+    public void placeGum(Position pos) {
+        m_gumsOnBoard.add(pos);
     }
     
+    public void addPawn(PlayerModel player, Position pos) {
+        m_pawns.add(player);
+    }
+    
+    public PlayerModel getPawnAt(Position pos) {
+        for (PlayerModel player : m_pawns) {
+            if (player.getPosition().equals(pos)) {
+                return player;
+            }
+        }
+        return null;
+    }
+    
+    public void removePawn(PlayerModel playerToRemove) {
+        for (int i = 0; i < m_pawns.size(); i++) {
+            PlayerModel player = m_pawns.get(i);
+            if (player.equals(playerToRemove)) {
+                m_pawns.remove(i);
+                return;
+            }
+        }
+    }
+    
+    public boolean hasGum(Position posToFind) {
+        for (Position pos : m_gumsOnBoard) {
+            if (pos.equals(pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    public void removeGum(Position posToFind) {
+        for (int i = 0; i < m_gumsOnBoard.size(); i++) {
+            Position pos = m_gumsOnBoard.get(i);
+            if (pos.equals(posToFind)) {
+                m_gumsOnBoard.remove(i);
+            }
+        }
+    }
 }
