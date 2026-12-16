@@ -4,7 +4,7 @@ import model.PlayerModel;
 import model.Side;
 
 public class PawnPlayer extends PlayerModel {
-    public PawnPlayer(Side startingSide, int walls, int life){
+    public PawnPlayer(Side startingSide, int walls){
         super(startingSide, walls, 1);
     }
     @Override

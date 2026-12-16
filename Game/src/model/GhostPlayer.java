@@ -4,7 +4,7 @@ import model.PlayerModel;
 import model.Side;
 
 public class GhostPlayer extends PlayerModel {
-    public GhostPlayer(Side startingSide, int walls, int life){
+    public GhostPlayer(Side startingSide){
         super(startingSide, 0, 1);
     }
     @Override
