@@ -162,7 +162,7 @@ public class Board {
     
     public boolean hasGum(Position posToFind) {
         for (Position pos : m_gumsOnBoard) {
-            if (pos.equals(pos)) {
+            if (pos.equals(posToFind)) {
                 return true;
             }
         }
