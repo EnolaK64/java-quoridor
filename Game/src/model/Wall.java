@@ -12,6 +12,12 @@ public class Wall {
     public Position getPosition(){
         return m_pos;
     }
+    public int getX(){
+        return m_pos.getX();
+    }
+    public int getY(){
+        return m_pos.getY();
+    }
     
     public Orientation getOrientation() {
         return m_orientation;

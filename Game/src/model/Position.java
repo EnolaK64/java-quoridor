@@ -17,8 +17,4 @@ public class Position {
     public int getY() {
         return m_posY;
     }
-    
-    public boolean equals(Position pos){
-        return pos.getX() == getX() && pos.getY() == getY();
-    }
 }
