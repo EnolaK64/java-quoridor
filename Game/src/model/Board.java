@@ -22,7 +22,6 @@ public class Board {
     }
     
     public void movePawn(Position startingPosition, Position endPosition) {
-        m_pawns
     }
     
     public void placeWall(Position position, Orientation orientation) {

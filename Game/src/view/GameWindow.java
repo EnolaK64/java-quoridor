@@ -20,7 +20,7 @@ public class GameWindow extends JFrame {
         rootContainer.add(configPanel, "VIEW_CONFIG");
         rootContainer.add(boardPanel , "VIEW_BOARD");
         
-        cardLayout.show(rootContainer, "VIEW_CONFIG");
+        cardLayout.show(rootContainer, "VIEW_BOARD");
         
         
         setSize(1000, 1000);
