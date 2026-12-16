@@ -1,5 +1,6 @@
 package model;
 
+import javax.swing.*;
 import java.util.ArrayList;
 
 
@@ -8,13 +9,12 @@ public class Board {
     private int m_gum;
     private int m_boardSize;
     private ArrayList<PlayerModel> m_pawns = new ArrayList<>();
-    private ArrayList<Orientation> m_walls = new ArrayList<>();
+    private ArrayList<Wall> m_walls = new ArrayList<>();
     private ArrayList<Boolean> m_gumsOnBoard = new ArrayList<>();
     
     public Board(int size) {
         m_boardSize = size;
         for (int i = 0; i < m_boardSize; i++) {
-            m_walls.add(Orientation.NONE);
             m_pawns.add(null);
             m_gumsOnBoard.add(false);
             m_gum = 0;
@@ -22,7 +22,6 @@ public class Board {
     }
     
     public void movePawn(Position startingPosition, Position endPosition) {
-        m_pawns
     }
     
     public void placeWall(Position position, Orientation orientation) {
@@ -38,40 +37,40 @@ public class Board {
     }
     
     public boolean canMove(Position position, Side side) {
-        Position pos1ToCheck = null;
-        Position pos2ToCheck = null;
+        Position pos1ToGet = null;
+        Position pos2ToGet = null;
         Position destPosition = null;
         Orientation orientationToCheck = null;
 // TODO : faire les check en fonction de si c'est pacman ou pas
         switch (side) {
             case NORTH:
                 destPosition = new Position(position.getX(), position.getY() - 1);
-                pos1ToCheck = new Position(position.getX(), position.getY() - 1);
-                pos2ToCheck = new Position(position.getX() - 1, position.getY() - 1);
+                pos1ToGet = new Position(position.getX(), position.getY() - 1);
+                pos2ToGet = new Position(position.getX() - 1, position.getY() - 1);
                 orientationToCheck = Orientation.HORIZONTAL;
                 break;
             case SOUTH:
                 destPosition = new Position(position.getX(), position.getY() + 1);
-                pos1ToCheck = new Position(position.getX(), position.getY());
-                pos2ToCheck = new Position(position.getX() - 1, position.getY());
+                pos1ToGet = new Position(position.getX(), position.getY());
+                pos2ToGet = new Position(position.getX() - 1, position.getY());
                 orientationToCheck = Orientation.HORIZONTAL;
                 break;
             case EAST:
                 destPosition = new Position(position.getX() + 1, position.getY());
-                pos1ToCheck = new Position(position.getX(), position.getY());
-                pos2ToCheck = new Position(position.getX(), position.getY() - 1);
+                pos1ToGet = new Position(position.getX(), position.getY());
+                pos2ToGet = new Position(position.getX(), position.getY() - 1);
                 orientationToCheck = Orientation.VERTICAL;
                 break;
             
             case WEST:
                 destPosition = new Position(position.getX() - 1, position.getY());
-                pos1ToCheck = new Position(position.getX() - 1, position.getY() - 1);
-                pos2ToCheck = new Position(position.getX() - 1, position.getY() - 1);
+                pos1ToGet = new Position(position.getX() - 1, position.getY() - 1);
+                pos2ToGet = new Position(position.getX() - 1, position.getY() - 1);
                 orientationToCheck = Orientation.VERTICAL;
                 break;
         }
         
-        if (!posInsideBoard(destPosition) || !posInsideBoard(pos1ToCheck) || !posInsideBoard(pos2ToCheck)) {
+        if (!posInsideBoard(destPosition) || !posInsideBoard(pos1ToGet) || !posInsideBoard(pos2ToGet)) {
             return false;
         }
         
@@ -79,20 +78,64 @@ public class Board {
             return false;
         }
         
-        return !hasWall(pos1ToCheck, orientationToCheck) &&
-                !hasWall(pos2ToCheck, orientationToCheck);
+        return !hasWall(pos1ToGet, orientationToCheck) &&
+                !hasWall(pos2ToGet, orientationToCheck);
     }
     
     
-    public boolean canReach(Position startingPos, Position destPos) {
-        return false;
+    public boolean canPlaceWall(Position pos, Orientation orientation) {
+        if (!posInsideBoard(pos)) {
+            return false;
+        }
+        Position posToCheck = new Position(pos.getX(), pos.getY());
+        if (hasWall(pos, orientation)) {
+        
+        }
     }
+    
     
     public boolean hasWall(Position position, Orientation orientation) {
-        if (posInsideBoard(position)) {
-            return (m_walls.get(posToIndex(position)) == orientation);
+        if (!posInsideBoard(position)) {
+            return false;
+        }
+        
+        for (int i = 0; i < m_walls.size(); i++) {
+            Wall wall = m_walls.get(i);
+            if (wall.getPosition().equals(position) && wall.getOrientation() == orientation) {
+                return true;
+            }
         }
         return false;
+    }
+    
+    public boolean isSpaceForNewWall(Position position, Orientation orientation) {
+        int x = position.getX();
+        int y = position.getY();
+        
+        // Position de fin du mur (la 2e case qu'il longe)
+        Position end = (orientation == Orientation.HORIZONTAL)
+                ? new Position(x + 1, y)
+                : new Position(x, y + 1);
+        
+        // 1. Le début et la fin du mur doivent être dans le plateau
+        if (!posInsideBoard(position) || !posInsideBoard(end)) {
+            return false;
+        }
+        
+        // 2. Pas de mur identique, ni de mur croisé au même endroit
+        if (hasWall(position, Orientation.HORIZONTAL)
+                || hasWall(position, Orientation.VERTICAL)) {
+            return false;
+        }
+        
+        // 3. Pas de chevauchement avec un mur de même orientation décalé d'une case
+        if (orientation == Orientation.HORIZONTAL) {
+            return !hasWall(new Position(x - 1, y), Orientation.HORIZONTAL)
+                    && !hasWall(new Position(x + 1, y), Orientation.HORIZONTAL);
+        } else {
+            return !hasWall(new Position(x, y - 1), Orientation.VERTICAL)
+                    && !hasWall(new Position(x, y + 1), Orientation.VERTICAL);
+        }
     }
     
     public int getRemainingGums() {
@@ -132,7 +175,7 @@ public class Board {
         return m_pawns.get(posToIndex(position)) == null;
     }
     
-    public void addPawn(PlayerModel pawn, Position pos){
+    public void addPawn(PlayerModel pawn, Position pos) {
     
     }
     
