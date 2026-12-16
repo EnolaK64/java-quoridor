@@ -1,4 +1,90 @@
 package model;
 
-public class PlayerModel {
+import java.awt.*;
+import java.util.ArrayList;
+
+import static model.Side.*;
+
+public abstract class PlayerModel {
+    private int m_remainingWalls;
+    private Side m_startingSide;
+    private int m_lives;
+    private int m_moveCount;
+    private ArrayList<TurnObserver> m_turnObservers;
+    private String m_swingcolor;
+    private Position m_position;
+
+    public PlayerModel(Side m_startingSide, int numberWalls, int lives) {
+        this.m_startingSide = m_startingSide;
+        this.m_remainingWalls = numberWalls;
+        m_lives = lives;
+    }
+
+    public int getRemainingWalls() {
+        return m_remainingWalls;
+    }
+
+    public Side getStartingSide() {
+        return m_startingSide;
+    }
+
+    public void addTurnObserver(TurnObserver observer){
+        m_turnObservers.add(observer);
+    }
+
+    protected void notifyHumanTurn() {
+        for (TurnObserver observer : m_turnObservers) {
+            observer.updateHumanTurn(this);
+        }
+    }
+
+    public Side getGoalSide() {
+        switch (m_startingSide) {
+            case NORTH:
+                return Side.SOUTH;
+            case SOUTH:
+                return Side.NORTH;
+            case EAST:
+                return Side.WEST;
+            default:
+                return EAST;
+        }
+    }
+
+    public String getcolor() {
+        return m_swingcolor;
+    }
+
+    public boolean isAlive() {
+        if(m_lives > 0){
+            return true;
+        }
+        return false;
+    }
+
+    public int getLives(){
+        return m_lives;
+    }
+
+    public int decreaseLives() {
+        m_lives = m_lives - 1;
+        return m_lives;
+    }
+
+    public Position getPosition(){
+        return m_position;
+    }
+
+    public void setPosition(Position newPosition){
+        m_position = newPosition;
+    }
+
+    public int getMoveCount(){
+        return m_moveCount;
+    }
+    public void incrementMove(){
+        m_moveCount++;
+    }
+    abstract public int getMaxSteps();
+
 }
