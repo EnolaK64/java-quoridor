@@ -38,6 +38,7 @@ public abstract class PlayerModel {
         }
     }
 
+
     public Side getGoalSide() {
         switch (m_startingSide) {
             case NORTH:
@@ -71,6 +72,10 @@ public abstract class PlayerModel {
         return m_lives;
     }
 
+    public void revive(){
+
+    }
+
     public Position getPosition(){
         return m_position;
     }
@@ -87,4 +92,11 @@ public abstract class PlayerModel {
     }
     abstract public int getMaxSteps();
 
+    public int getX(){
+        return m_position.getX();
+
+    }
+    public int getY(){
+        return m_position.getY();
+    }
 }

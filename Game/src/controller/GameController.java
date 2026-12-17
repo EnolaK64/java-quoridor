@@ -1,4 +1,3 @@
-
 package controller;
 
 import model.ActionWall;
@@ -24,7 +23,10 @@ public class GameController {
 
     public boolean placeWall(ActionWall action) {
         return m_game.placeWall(action);
+    };
+
+    public void startNewGame(GameConfig config){
+        m_game.setupNewGame(config);
+
     }
-
-
 }

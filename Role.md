@@ -6,7 +6,6 @@ HumanPlayer
 PawnType
 TurnObserver
 GameController
-WallPlacingStrategy
 RandomWallPlacing
 
 MovingStrategy
@@ -17,12 +16,13 @@ PawnStrategy
 Level1GhostStrategy
 
 
+
 # Kevin
 View Package:
 GameWindow
 GamePanel
 GameConfiguratorPanel
-
+WallPlacingStrategy
 Board
 FixedWallPlacing
 ManualWallPlacing
