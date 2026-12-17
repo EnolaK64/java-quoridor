@@ -51,6 +51,8 @@ public class Game {
         m_steps = getCurrentPlayer().getMaxSteps();
 
         notifyNewGame();
+        // apres notifyNewGame : la vue du plateau vient d'etre creee et abonnee aux joueurs
+        getCurrentPlayer().notifyHumanTurn();
     }
 
     public void setupNormal(int numberPlayers) {
@@ -132,13 +134,19 @@ public class Game {
     }
 
     public void nextTurn() {
-        while (getCurrentPlayer().isAlive()) {
+        // on passe au joueur suivant en sautant les joueurs morts ;
+        // au plus un tour complet pour ne jamais boucler a l'infini
+        int tries = 0;
+        do {
             m_currentPlayerIndex = (m_currentPlayerIndex + 1) % m_players.size();
             if (m_currentPlayerIndex == 0) {
                 incrementRound(1);
             }
-            m_steps = getCurrentPlayer().getMaxSteps();
-        }
+            tries++;
+        } while (!getCurrentPlayer().isAlive() && tries < m_players.size());
+
+        m_steps = getCurrentPlayer().getMaxSteps();
+        getCurrentPlayer().notifyHumanTurn();
     }
 
     public boolean moveTo(Position destination) {
@@ -249,6 +257,10 @@ public class Game {
         m_strategy = strategy;
     }
 
+    public ArrayList<PlayerModel> getPlayers() {
+        return new ArrayList<>(m_players); // copie : la vue ne peut pas modifier la liste du modele
+    }
+
     public PlayerModel getCurrentPlayer() {
         return m_players.get(m_currentPlayerIndex);
     }
@@ -273,6 +285,7 @@ public class Game {
         }
         m_currentPlayerIndex = 0; //for pacman
         m_steps = getCurrentPlayer().getMaxSteps();
+        getCurrentPlayer().notifyHumanTurn();
 
     }
 

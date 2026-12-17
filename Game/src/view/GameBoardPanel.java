@@ -1,18 +1,12 @@
 package view;
 
 import controller.GameController;
-import model.Game;
-import model.Orientation;
-import model.Position;
-import model.ActionWall;
-import model.Board;
-import model.PlayerModel;
-import model.Side;
+import model.*;
 
 import javax.swing.*;
 import java.awt.*;
 
-public class GameBoardPanel extends JPanel {
+public class GameBoardPanel extends JPanel implements TurnObserver {
 
     private JButton[] m_horizontalWalls;
     private JButton[] m_verticalWalls;
@@ -99,6 +93,12 @@ public class GameBoardPanel extends JPanel {
         add(panelBoard);
         refreshPawns();
         refreshReachableCells();
+
+        // la vue est prevenue a chaque fois que c'est le tour d'un joueur
+        for (PlayerModel player : gameModel.getPlayers()) {
+            player.addTurnObserver(this);
+        }
+
         setVisible(true);
     }
 
@@ -145,8 +145,8 @@ public class GameBoardPanel extends JPanel {
         if (!m_reachableCells[y * m_boardSize + x]) {
             return;
         }
-        System.out.println("x : " + x + " y : " + y);
-//        m_controller.movePawn(new Position(x, y)); //TODO : à décommenter quand le game passera les tours comme il le faut
+//        System.out.println("x : " + x + " y : " + y);
+        m_controller.movePawn(new Position(x, y)); //TODO : à décommenter quand le game passera les tours comme il le faut
 
     }
 
@@ -214,5 +214,11 @@ public class GameBoardPanel extends JPanel {
             wall1.setBackground(color);
             wall2.setBackground(color);
         }
+    }
+
+    @Override
+    public void updateHumanTurn(PlayerModel player) {
+        refreshPawns();
+        refreshReachableCells();
     }
 }

@@ -10,7 +10,7 @@ public abstract class PlayerModel {
     private Side m_startingSide;
     private int m_lives;
     private int m_moveCount;
-    private ArrayList<TurnObserver> m_turnObservers;
+    private ArrayList<TurnObserver> m_turnObservers = new ArrayList<>();
     private String m_swingcolor;
     private Position m_position;
 
