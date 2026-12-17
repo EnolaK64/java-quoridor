@@ -21,12 +21,17 @@ public class Board {
     }
     
     public void movePawn(Position startingPosition, Position endPosition) {
-    
+                for(PlayerModel pawn : m_pawns){
+                    if(pawn.getPosition().equals(startingPosition)){
+                        pawn.setPosition(endPosition);
+                    }
+                }
     }
     
     public void placeWall(Position position, Orientation orientation) {
     
     }
+    
     
     public int getBoardWidth() {
         return m_boardSize;
