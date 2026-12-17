@@ -30,8 +30,7 @@ public class GameBoardPanel extends JPanel {
         JPanel panelBoard = new JPanel();
         panelBoard.setBackground(new Color(0, 0, 0));
         
-        GridBagLayout layout = new GridBagLayout();
-        panelBoard.setLayout(layout);
+        panelBoard.setLayout(new BoardLayout());
         
         for (int x = 0; x < m_size; x++) {
             for (int y = 0; y < m_size; y++) {
@@ -81,7 +80,12 @@ public class GameBoardPanel extends JPanel {
                     });
                 }
                 button.setOpaque(true);
-                panelBoard.add(button, gbc);
+                if (x % 2 != 0 || y % 2 != 0) {
+                    button.setText(""); // les murs sont trop fins pour afficher du texte
+                }
+                button.putClientProperty(BoardLayout.GRID_X, x);
+                button.putClientProperty(BoardLayout.GRID_Y, y);
+                panelBoard.add(button);
             }
         }
         add(panelBoard);
@@ -120,6 +124,83 @@ public class GameBoardPanel extends JPanel {
             wall.setBackground(color);
             wall1.setBackground(color);
             wall2.setBackground(color);
+        }
+    }
+    
+    /**
+     * Layout qui place les cases et les murs sur une grille carree :
+     * toutes les cases ont la meme taille (carrees) et tous les murs,
+     * horizontaux comme verticaux, ont la meme epaisseur.
+     * Les colonnes/lignes paires sont des cases, les impaires des murs.
+     */
+    private class BoardLayout implements LayoutManager {
+        static final String GRID_X = "gridX";
+        static final String GRID_Y = "gridY";
+        private static final int GAP = 1;
+        
+        @Override
+        public void addLayoutComponent(String name, Component comp) {}
+        
+        @Override
+        public void removeLayoutComponent(Component comp) {}
+        
+        @Override
+        public Dimension preferredLayoutSize(Container parent) {
+            int side = sizeFor(40, 40 / slotThickness);
+            return new Dimension(side, side);
+        }
+        
+        @Override
+        public Dimension minimumLayoutSize(Container parent) {
+            int side = sizeFor(slotThickness, 1);
+            return new Dimension(side, side);
+        }
+        
+        private int nbCells() {
+            return (m_size + 1) / 2;
+        }
+        
+        private int nbWalls() {
+            return m_size / 2;
+        }
+        
+        private int sizeFor(int cell, int wall) {
+            return nbCells() * cell + nbWalls() * wall + (m_size + 1) * GAP;
+        }
+        
+        // position (en pixels) du debut de la ligne/colonne i
+        private int offset(int i, int cell, int wall) {
+            int nbCellsBefore = (i + 1) / 2;
+            int nbWallsBefore = i / 2;
+            return nbCellsBefore * cell + nbWallsBefore * wall + (i + 1) * GAP;
+        }
+        
+        @Override
+        public void layoutContainer(Container parent) {
+            Insets in = parent.getInsets();
+            int available = Math.min(parent.getWidth() - in.left - in.right,
+                                     parent.getHeight() - in.top - in.bottom);
+            available -= (m_size + 1) * GAP;
+            
+            // une unite = epaisseur d'un mur ; une case = slotThickness unites
+            int unit = Math.max(1, available / (nbCells() * slotThickness + nbWalls()));
+            int cell = unit * slotThickness;
+            int wall = unit;
+            
+            int side = sizeFor(cell, wall);
+            int originX = in.left + (parent.getWidth() - in.left - in.right - side) / 2;
+            int originY = in.top + (parent.getHeight() - in.top - in.bottom - side) / 2;
+            
+            for (Component c : parent.getComponents()) {
+                if (!(c instanceof JComponent jc)) continue;
+                Object gx = jc.getClientProperty(GRID_X);
+                Object gy = jc.getClientProperty(GRID_Y);
+                if (!(gx instanceof Integer x) || !(gy instanceof Integer y)) continue;
+                
+                int w = (x % 2 == 0) ? cell : wall;
+                int h = (y % 2 == 0) ? cell : wall;
+                c.setBounds(originX + offset(x, cell, wall), originY + offset(y, cell, wall), w, h);
+            }
         }
     }
 }
