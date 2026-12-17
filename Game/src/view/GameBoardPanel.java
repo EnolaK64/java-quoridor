@@ -114,8 +114,8 @@ public class GameBoardPanel extends JPanel {
             case NORTH -> new Color(220, 40, 40);    // rouge
             case SOUTH -> new Color(40, 90, 220);    // bleu
             case EAST -> new Color(40, 170, 70);     // vert
-            case WEST -> new Color(235, 190, 30);    // jaune
-            case MIDDLE -> Color.BLACK;
+            case WEST -> Color.PINK;    // jaune
+            case MIDDLE -> new Color(235, 190, 30);
         };
     }
     

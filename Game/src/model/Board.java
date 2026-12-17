@@ -229,14 +229,14 @@ public class Board {
 
     // Retourne la position de la case du milieu du coté indiqué
     public Position sideAsPosition(Side side) {
-        int middlePos = (getBoardWidth() - 1) / 2;
+        int middle = getBoardWidth() / 2;
 
         return switch (side) {
-            case NORTH -> new Position(middlePos, 0);
-            case SOUTH -> new Position(middlePos, (getBoardHeight()));
-            case EAST -> new Position((getBoardWidth()), middlePos / 2);
-            case WEST -> new Position(0, middlePos);
-            case MIDDLE -> new Position(middlePos, middlePos / 2);
+            case NORTH  -> new Position(middle, 0);
+            case SOUTH  -> new Position(middle, getBoardHeight() - 1);
+            case EAST   -> new Position(getBoardWidth() - 1, middle);
+            case WEST   -> new Position(0, middle);
+            case MIDDLE -> new Position(middle, middle);
         };
     }
 }

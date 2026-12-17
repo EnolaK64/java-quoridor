@@ -88,21 +88,6 @@ public class Game {
     }
 
 
-    private Position startPosition(Side side) {
-        int size = m_board.getBoardWidth();
-        int middle = size / 2;
-        switch (side) {
-            case NORTH:
-                return new Position(middle, 0);
-            case SOUTH:
-                return new Position(middle, size - 1);
-            case WEST:
-                return new Position(0, middle);
-            default:
-                return new Position(size - 1, middle);
-        }
-    }
-
     private void addPlayer(PlayerModel player) {
         Position position = m_board.sideAsPosition(player.getStartingSide());
         player.setPosition(position);
