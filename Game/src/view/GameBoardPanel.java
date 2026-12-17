@@ -4,10 +4,10 @@ import controller.GameController;
 import model.Game;
 import model.Orientation;
 import model.Position;
+import model.ActionWall;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
 
 public class GameBoardPanel extends JPanel {
     
@@ -15,9 +15,16 @@ public class GameBoardPanel extends JPanel {
     private JButton[] m_verticalWalls;
     private int m_size = 9;
     private final int slotThickness = 16;
+    private Game m_gameModel;
+    private GameController m_controller;
     
     
     public GameBoardPanel(GameController controller, Game gameModel) {
+        m_gameModel = gameModel;
+        m_controller = controller;
+        // la grille de la vue contient les cases ET les murs entre elles :
+        // n cases -> 2n - 1 lignes/colonnes
+        m_size = 2 * gameModel.getBoard().getBoardWidth() - 1;
         m_horizontalWalls = new JButton[m_size * m_size * 3];
         m_verticalWalls = new JButton[m_size * m_size * 3];
         
@@ -66,7 +73,7 @@ public class GameBoardPanel extends JPanel {
                         int wallX = (x - 1) / 2;
                         int wallY = y / 2;
                         button.addActionListener(actionEvent -> {
-                            paintWall(wallX, wallY, Orientation.VERTICAL, Color.RED);
+                            placeWall(wallX, wallY, Orientation.VERTICAL, Color.RED);
                         });
                     }
                 }
@@ -76,7 +83,7 @@ public class GameBoardPanel extends JPanel {
                     int wallX = x / 2;
                     int wallY = (y - 1) / 2;
                     button.addActionListener(actionEvent -> {
-                        paintWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED);
+                        placeWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED);
                     });
                 }
                 button.setOpaque(true);
@@ -93,10 +100,16 @@ public class GameBoardPanel extends JPanel {
     }
     
     
-    public void paintWall(int x, int y, Orientation orientation, Color color) {
+    public void placeWall(int x, int y, Orientation orientation, Color color) {
         int index = 0;
         int index1 = 0;
         int index2 = 0;
+        
+        // on enregistre le mur dans le modele ; s'il est refuse on ne dessine rien
+        if (!m_gameModel.placeWall(new ActionWall(new Position(x, y), orientation))) {
+            return;
+        }
+        
         JButton[] array = null;
         switch (orientation) {
             case HORIZONTAL:
@@ -139,10 +152,12 @@ public class GameBoardPanel extends JPanel {
         private static final int GAP = 1;
         
         @Override
-        public void addLayoutComponent(String name, Component comp) {}
+        public void addLayoutComponent(String name, Component comp) {
+        }
         
         @Override
-        public void removeLayoutComponent(Component comp) {}
+        public void removeLayoutComponent(Component comp) {
+        }
         
         @Override
         public Dimension preferredLayoutSize(Container parent) {
@@ -179,7 +194,7 @@ public class GameBoardPanel extends JPanel {
         public void layoutContainer(Container parent) {
             Insets in = parent.getInsets();
             int available = Math.min(parent.getWidth() - in.left - in.right,
-                                     parent.getHeight() - in.top - in.bottom);
+                    parent.getHeight() - in.top - in.bottom);
             available -= (m_size + 1) * GAP;
             
             // une unite = epaisseur d'un mur ; une case = slotThickness unites

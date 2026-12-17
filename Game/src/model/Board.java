@@ -5,18 +5,15 @@ import java.util.ArrayList;
 
 public class Board {
     
-    private int m_gum;
-    private int m_boardSize;
-    private ArrayList<PlayerModel> m_pawns = new ArrayList<>();
-    private ArrayList<Orientation> m_walls = new ArrayList<>();
-    private ArrayList<Position> m_gumsOnBoard = new ArrayList<>();
+    private int m_boardSize; // la taille du board
+    private ArrayList<PlayerModel> m_pawns = new ArrayList<>(); // uniquement les pions poses
+    private ArrayList<Wall> m_walls = new ArrayList<>(); // uniquement les murs poses
+    private ArrayList<Position> m_gumsOnBoard = new ArrayList<>(); // uniquement les gums poses
     
     public Board(int size) {
         m_boardSize = size;
         for (int i = 0; i < m_boardSize; i++) {
-            m_walls.add(Orientation.NONE);
             m_pawns.add(null);
-            m_gum = 0;
         }
     }
     
@@ -28,10 +25,57 @@ public class Board {
                 }
     }
     
-    public void placeWall(Position position, Orientation orientation) {
-    
+    /**
+     * Enregistre le mur sur le plateau s'il est autorise.
+     * @return true si le mur a ete pose, false sinon
+     */
+    public boolean placeWall(Position position, Orientation orientation) {
+        Wall wall = new Wall(position, orientation);
+        if (!canPlaceWall(wall)) {
+            return false;
+        }
+        m_walls.add(wall);
+        return true;
     }
     
+    
+    /**
+     * Un mur en (x, y) est rattache a la case (x, y) :
+     * - VERTICAL   : longe le cote est des cases (x, y) et (x, y + 1)
+     * - HORIZONTAL : longe le cote sud des cases (x, y) et (x + 1, y)
+     * Un vertical et un horizontal a la meme position se croiseraient en leur milieu.
+     */
+    public boolean canPlaceWall(Wall wall) {
+        Position pos = wall.getPosition();
+        int x = pos.getX();
+        int y = pos.getY();
+
+        // le mur fait 2 cases de long et doit rester dans le plateau
+        // (pas de mur sur la derniere colonne / derniere ligne)
+        if (x < 0 || y < 0 || x >= getBoardWidth() - 1 || y >= getBoardHeight() - 1) {
+            return false;
+        }
+
+        // s'il y a deja un mur (de n'importe quelle orientation) a cette position :
+        // soit chevauchement exact, soit croisement des deux murs
+        // résultat on peut pas placer de mur
+        if (hasWall(pos, Orientation.HORIZONTAL) || hasWall(pos, Orientation.VERTICAL)) {
+            return false;
+        }
+
+        switch (wall.getOrientation()) {
+            case VERTICAL:
+                // pas de mur vertical sur la case au dessus ni en dessous
+                return !hasWall(new Position(x, y - 1), Orientation.VERTICAL)
+                        && !hasWall(new Position(x, y + 1), Orientation.VERTICAL);
+            case HORIZONTAL:
+                // pas de mur horizontal sur la case a gauche ni a droite
+                return !hasWall(new Position(x - 1, y), Orientation.HORIZONTAL)
+                        && !hasWall(new Position(x + 1, y), Orientation.HORIZONTAL);
+            default:
+                return false;
+        }
+    }
     
     public int getBoardWidth() {
         return m_boardSize;
@@ -93,14 +137,18 @@ public class Board {
     }
     
     public boolean hasWall(Position position, Orientation orientation) {
-        if (posInsideBoard(position)) {
-            return (m_walls.get(posToIndex(position)) == orientation);
+        for (Wall wall : m_walls) {
+            if (wall.getX() == position.getX()
+                    && wall.getY() == position.getY()
+                    && wall.getOrientation() == orientation) {
+                return true;
+            }
         }
         return false;
     }
     
     public int getRemainingGums() {
-        return m_gum;
+        return m_gumsOnBoard.size();
     }
     
     public Side getOppositeDirection(Side side) {

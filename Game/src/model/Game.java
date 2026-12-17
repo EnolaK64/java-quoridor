@@ -270,10 +270,8 @@ public class Game {
         if (player.getRemainingWalls() <= 0) {
             return false;
         }
-        
-        
-        m_board.placeWall(wall.getPosition(), wall.getOrientation());
-        return true;
+
+        return m_board.placeWall(wall.getPosition(), wall.getOrientation());
     }
     
     public void setWallPlacingStrategy(WallPlacingStrategy strategy) {
@@ -307,5 +305,8 @@ public class Game {
         
     }
     
+    public boolean canPlaceWall(Wall wall) {
+        return m_board.canPlaceWall(wall);
+    }
     
 }
