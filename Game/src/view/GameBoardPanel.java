@@ -4,10 +4,10 @@ import controller.GameController;
 import model.Game;
 import model.Orientation;
 import model.Position;
+import model.Wall;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
 
 public class GameBoardPanel extends JPanel {
     
@@ -15,9 +15,11 @@ public class GameBoardPanel extends JPanel {
     private JButton[] m_verticalWalls;
     private int m_size = 9;
     private final int slotThickness = 16;
+    private Game m_gameModel;
     
     
     public GameBoardPanel(GameController controller, Game gameModel) {
+        m_gameModel = gameModel;
         m_horizontalWalls = new JButton[m_size * m_size * 3];
         m_verticalWalls = new JButton[m_size * m_size * 3];
         
@@ -67,7 +69,7 @@ public class GameBoardPanel extends JPanel {
                         int wallX = (x - 1) / 2;
                         int wallY = y / 2;
                         button.addActionListener(actionEvent -> {
-                            paintWall(wallX, wallY, Orientation.VERTICAL, Color.RED);
+                            placeWall(wallX, wallY, Orientation.VERTICAL, Color.RED);
                         });
                     }
                 }
@@ -77,7 +79,7 @@ public class GameBoardPanel extends JPanel {
                     int wallX = x / 2;
                     int wallY = (y - 1) / 2;
                     button.addActionListener(actionEvent -> {
-                        paintWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED);
+                        placeWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED);
                     });
                 }
                 button.setOpaque(true);
@@ -89,7 +91,7 @@ public class GameBoardPanel extends JPanel {
     }
     
     
-    public void paintWall(int x, int y, Orientation orientation, Color color) {
+    public void placeWall(int x, int y, Orientation orientation, Color color) {
         int index = 0;
         int index1 = 0;
         int index2 = 0;
@@ -110,9 +112,13 @@ public class GameBoardPanel extends JPanel {
                 array = m_verticalWalls;
                 break;
         }
+        Wall wallToPlace = new Wall(new Position(x, y), orientation);
+        if (!m_gameModel.canPlaceWall(wallToPlace)){
+            return;
+        }
 
 //        for (int i = 0; i < m_size * m_size; i++) {
-        JButton wall = array[index];
+            JButton wall = array[index];
         JButton wall1 = array[index1];
         JButton wall2 = array[index2];
         
