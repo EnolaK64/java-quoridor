@@ -117,7 +117,9 @@ public class Board {
                 break;
         }
 
-        if (!posInsideBoard(destPosition) || !posInsideBoard(pos1ToCheck) || !posInsideBoard(pos2ToCheck)) {
+        // seule la case d'arrivee doit etre dans le plateau :
+        // un mur hors plateau n'existe pas, hasWall renvoie deja false
+        if (!posInsideBoard(destPosition)) {
             return false;
         }
 
