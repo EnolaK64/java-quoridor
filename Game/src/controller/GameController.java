@@ -17,8 +17,8 @@ public class GameController {
     public void restartGame() {
         m_game.restartGame();
     }
-    public boolean movePawn(Position destination) {
-        return m_game.moveTo(destination);
+    public void movePawn(Position destination) {
+        m_game.moveTo(destination);
     }
 
     public boolean placeWall(ActionWall action) {

@@ -16,9 +16,10 @@ public class Board {
 
     public void movePawn(Position startingPosition, Position endPosition) {
         PlayerModel pawn = getPawnAt(startingPosition);
-        if (pawn != null) {
-            pawn.setPosition(endPosition);
+        if (pawn == null) {
+            return;
         }
+        pawn.setPosition(endPosition);
     }
 
     /**
@@ -232,10 +233,10 @@ public class Board {
         int middle = getBoardWidth() / 2;
 
         return switch (side) {
-            case NORTH  -> new Position(middle, 0);
-            case SOUTH  -> new Position(middle, getBoardHeight() - 1);
-            case EAST   -> new Position(getBoardWidth() - 1, middle);
-            case WEST   -> new Position(0, middle);
+            case NORTH -> new Position(middle, 0);
+            case SOUTH -> new Position(middle, getBoardHeight() - 1);
+            case EAST -> new Position(getBoardWidth() - 1, middle);
+            case WEST -> new Position(0, middle);
             case MIDDLE -> new Position(middle, middle);
         };
     }

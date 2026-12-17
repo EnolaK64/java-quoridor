@@ -13,7 +13,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class GameBoardPanel extends JPanel {
-    
+
     private JButton[] m_horizontalWalls;
     private JButton[] m_verticalWalls;
     private int m_size = 9;
@@ -21,9 +21,13 @@ public class GameBoardPanel extends JPanel {
     private Game m_gameModel;
     private int m_boardSize;       // nombre de grosses cases par cote
     private CellButton[] m_cells;  // grosses cases, index = y * m_boardSize + x
+    private boolean[] m_reachableCells; // true = le joueur actuel peut s'y deplacer
     private GameController m_controller;
-    
-    
+
+    private static final Color CELL_COLOR = new Color(255, 255, 255);
+    private static final Color REACHABLE_CELL_COLOR = new Color(170, 230, 170); // vert clair
+
+
     public GameBoardPanel(GameController controller, Game gameModel) {
         m_gameModel = gameModel;
         m_controller = controller;
@@ -32,20 +36,21 @@ public class GameBoardPanel extends JPanel {
         m_boardSize = gameModel.getBoard().getBoardWidth();
         m_size = 2 * m_boardSize - 1;
         m_cells = new CellButton[m_boardSize * m_boardSize];
+        m_reachableCells = new boolean[m_boardSize * m_boardSize];
         m_horizontalWalls = new JButton[m_size * m_size * 3];
         m_verticalWalls = new JButton[m_size * m_size * 3];
-        
-        
+
+
         BoxLayout layoutWindow = new BoxLayout(this, BoxLayout.Y_AXIS);
-        
+
         setLayout(layoutWindow);
-        
-        
+
+
         JPanel panelBoard = new JPanel();
         panelBoard.setBackground(new Color(0, 0, 0));
-        
+
         panelBoard.setLayout(new BoardLayout(m_size, slotThickness));
-        
+
         for (int x = 0; x < m_size; x++) {
             for (int y = 0; y < m_size; y++) {
                 // colonnes/lignes paires = cases, impaires = murs
@@ -53,15 +58,18 @@ public class GameBoardPanel extends JPanel {
                 boolean isVerticalWall = x % 2 != 0 && y % 2 == 0;
                 boolean isHorizontalWall = x % 2 == 0 && y % 2 != 0;
                 // le reste (x et y impairs) = croisement entre deux murs
-                
+
                 JButton button = isCell ? new CellButton() : new JButton();
                 button.setBackground(new Color(255, 255, 255));
                 button.setOpaque(true);
-                
+
                 if (isCell) {
-                    m_cells[(y / 2) * m_boardSize + (x / 2)] = (CellButton) button;
+                    int cellX = x / 2;
+                    int cellY = y / 2;
+                    m_cells[cellY * m_boardSize + cellX] = (CellButton) button;
+                    button.addActionListener(actionEvent -> onCellClicked(cellX, cellY));
                 }
-                
+
                 // un croisement appartient aux deux tableaux : il est colorie
                 // quand on pose un mur vertical OU horizontal qui passe par lui
                 if (y % 2 != 0) {
@@ -70,7 +78,7 @@ public class GameBoardPanel extends JPanel {
                 if (x % 2 != 0) {
                     m_verticalWalls[(y * m_size + (x - 1) / 2) * 3] = button;
                 }
-                
+
                 if (isVerticalWall) {
                     int wallX = (x - 1) / 2;
                     int wallY = y / 2;
@@ -82,7 +90,7 @@ public class GameBoardPanel extends JPanel {
                     button.addActionListener(actionEvent ->
                             placeWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED));
                 }
-                
+
                 button.putClientProperty(BoardLayout.GRID_X, x);
                 button.putClientProperty(BoardLayout.GRID_Y, y);
                 panelBoard.add(button);
@@ -90,9 +98,58 @@ public class GameBoardPanel extends JPanel {
         }
         add(panelBoard);
         refreshPawns();
+        refreshReachableCells();
         setVisible(true);
     }
-    
+
+    /**
+     * Interroge le modele pour connaitre le joueur actuel et colorie en vert clair
+     * les cases sur lesquelles il peut se deplacer.
+     */
+    public void refreshReachableCells() {
+        Board board = m_gameModel.getBoard();
+        PlayerModel currentPlayer = m_gameModel.getCurrentPlayer();
+        Position position = currentPlayer.getPosition();
+
+        // on remet toutes les cases a l'etat normal
+        for (int i = 0; i < m_cells.length; i++) {
+            m_reachableCells[i] = false;
+            m_cells[i].setBackground(CELL_COLOR);
+        }
+
+        // un pion ne se deplace que d'une case vers le nord, le sud, l'est ou l'ouest
+        Side[] directions = {Side.NORTH, Side.SOUTH, Side.EAST, Side.WEST};
+        for (Side side : directions) {
+            if (board.canMove(position, side)) {
+                Position destination = neighbour(position, side);
+                int index = destination.getY() * m_boardSize + destination.getX();
+                m_reachableCells[index] = true;
+                m_cells[index].setBackground(REACHABLE_CELL_COLOR);
+            }
+        }
+    }
+
+    // case voisine de position dans la direction donnee
+    private static Position neighbour(Position position, Side side) {
+        return switch (side) {
+            case NORTH -> new Position(position.getX(), position.getY() - 1);
+            case SOUTH -> new Position(position.getX(), position.getY() + 1);
+            case EAST -> new Position(position.getX() + 1, position.getY());
+            case WEST -> new Position(position.getX() - 1, position.getY());
+            case MIDDLE -> position;
+        };
+    }
+
+    private void onCellClicked(int x, int y) {
+        // le clic ne fait rien si le joueur actuel ne peut pas aller sur cette case
+        if (!m_reachableCells[y * m_boardSize + x]) {
+            return;
+        }
+        System.out.println("x : " + x + " y : " + y);
+//        m_controller.movePawn(new Position(x, y)); //TODO : à décommenter quand le game passera les tours comme il le faut
+
+    }
+
     /**
      * Relit la position des pions dans le modele et redessine les cases.
      * La vue ne fait que consulter le modele.
@@ -107,7 +164,7 @@ public class GameBoardPanel extends JPanel {
             }
         }
     }
-    
+
     // la couleur d'un pion est choisie par la vue, selon son cote de depart
     private static Color pawnColor(Side side) {
         return switch (side) {
@@ -118,17 +175,17 @@ public class GameBoardPanel extends JPanel {
             case MIDDLE -> new Color(235, 190, 30);
         };
     }
-    
+
     public void placeWall(int x, int y, Orientation orientation, Color color) {
         int index = 0;
         int index1 = 0;
         int index2 = 0;
-        
+
         // on enregistre le mur dans le modele ; s'il est refuse on ne dessine rien
         if (!m_gameModel.placeWall(new ActionWall(new Position(x, y), orientation))) {
             return;
         }
-        
+
         JButton[] array = null;
         switch (orientation) {
             case HORIZONTAL:
@@ -151,7 +208,7 @@ public class GameBoardPanel extends JPanel {
         JButton wall = array[index];
         JButton wall1 = array[index1];
         JButton wall2 = array[index2];
-        
+
         if (wall != null) {
             wall.setBackground(color);
             wall1.setBackground(color);

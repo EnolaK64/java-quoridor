@@ -179,6 +179,7 @@ public class Game {
 
         if (m_board.canMove(position, side)) {
             m_board.movePawn(position, destination);
+
             player.incrementMove();
         }
         if (m_board.isOnSide(player, player.getGoalSide())) {
