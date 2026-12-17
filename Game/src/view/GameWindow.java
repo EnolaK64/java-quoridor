@@ -3,35 +3,62 @@ package view;
 
 import controller.GameController;
 import model.Game;
+import model.GameConfig;
+import model.GameObserver;
+import model.PlayerModel;
 
 import javax.swing.*;
 import java.awt.*;
 
-public class GameWindow extends JFrame {
+public class GameWindow extends JFrame implements GameObserver {
+    CardLayout m_cardLayout = new CardLayout();
+    JPanel m_rootContainer = new JPanel();
+    GameBoardPanel m_boardPanel;
+    Game m_gameModel;
+    GameController m_controller;
+
+
     public GameWindow(GameController controller, Game gameModel) {
         super("My app");
-        CardLayout cardLayout = new CardLayout();
-        JPanel rootContainer = new JPanel();
-        rootContainer.setLayout(cardLayout);
-        
-        GameBoardPanel boardPanel = new GameBoardPanel(controller, gameModel);
-        GameConfigurationPanel configPanel = new GameConfigurationPanel(controller);
-        
-        rootContainer.add(configPanel, "VIEW_CONFIG");
-        rootContainer.add(boardPanel , "VIEW_BOARD");
-        
-        cardLayout.show(rootContainer, "VIEW_BOARD");
-        
-        
-        setSize(1000, 1000);
+        m_controller = controller;
+        m_gameModel = gameModel;
+        m_rootContainer.setLayout(m_cardLayout);
+
+        GameConfigurationPanel configPanel = new GameConfigurationPanel(controller); //creation d'une interface de configuration
+
+        m_rootContainer.add(configPanel, "VIEW_CONFIG"); // on l'ajoute au panel racine
+        m_cardLayout.show(m_rootContainer, "VIEW_CONFIG"); // on l'affiche
+
+
+        int width = 400;
+        int heigth = 400;
+
+        setSize(width, heigth);
+
+        setLocationRelativeTo(null); //Centrage de la fenetre
+
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        
-        
-        
-        
-        setContentPane(rootContainer);
+
+        setContentPane(m_rootContainer); //On ajoute notre panel racine à la fênetre
         setVisible(true);
     }
-    
-    
+
+    @Override
+    public void updateGameEnded(PlayerModel winner) {
+
+    }
+
+    @Override
+    public void updateNewGame() {
+        if (m_boardPanel != null) {
+            m_rootContainer.remove(m_boardPanel);   // on retire l'ancien plateau
+        }
+        m_boardPanel = new GameBoardPanel(m_controller, m_gameModel);
+        m_rootContainer.add(m_boardPanel, "VIEW_BOARD");
+        m_cardLayout.show(m_rootContainer, "VIEW_BOARD");
+        setSize(1000,1000);
+        setLocationRelativeTo(null); //Centrage de la fenetre
+
+
+    }
 }

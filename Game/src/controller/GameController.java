@@ -11,7 +11,7 @@ public class GameController {
     };
     
     public void startNewGame(GameConfig config){
-        // Calls the startNewGame methode on the Game model class
+        m_game.setupNewGame(config);
         
     }
 }
