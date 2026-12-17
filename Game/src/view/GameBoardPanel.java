@@ -5,6 +5,9 @@ import model.Game;
 import model.Orientation;
 import model.Position;
 import model.ActionWall;
+import model.Board;
+import model.PlayerModel;
+import model.Side;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,6 +19,8 @@ public class GameBoardPanel extends JPanel {
     private int m_size = 9;
     private final int slotThickness = 16;
     private Game m_gameModel;
+    private int m_boardSize;       // nombre de grosses cases par cote
+    private CellButton[] m_cells;  // grosses cases, index = y * m_boardSize + x
     private GameController m_controller;
     
     
@@ -24,7 +29,9 @@ public class GameBoardPanel extends JPanel {
         m_controller = controller;
         // la grille de la vue contient les cases ET les murs entre elles :
         // n cases -> 2n - 1 lignes/colonnes
-        m_size = 2 * gameModel.getBoard().getBoardWidth() - 1;
+        m_boardSize = gameModel.getBoard().getBoardWidth();
+        m_size = 2 * m_boardSize - 1;
+        m_cells = new CellButton[m_boardSize * m_boardSize];
         m_horizontalWalls = new JButton[m_size * m_size * 3];
         m_verticalWalls = new JButton[m_size * m_size * 3];
         
@@ -37,68 +44,80 @@ public class GameBoardPanel extends JPanel {
         JPanel panelBoard = new JPanel();
         panelBoard.setBackground(new Color(0, 0, 0));
         
-        panelBoard.setLayout(new BoardLayout());
+        panelBoard.setLayout(new BoardLayout(m_size, slotThickness));
         
         for (int x = 0; x < m_size; x++) {
             for (int y = 0; y < m_size; y++) {
-                JButton button = new JButton("x " + x + "y " + y);
+                // colonnes/lignes paires = cases, impaires = murs
+                boolean isCell = x % 2 == 0 && y % 2 == 0;
+                boolean isVerticalWall = x % 2 != 0 && y % 2 == 0;
+                boolean isHorizontalWall = x % 2 == 0 && y % 2 != 0;
+                // le reste (x et y impairs) = croisement entre deux murs
+                
+                JButton button = isCell ? new CellButton() : new JButton();
                 button.setBackground(new Color(255, 255, 255));
-                GridBagConstraints gbc = new GridBagConstraints();
-                gbc.insets = new Insets(1, 1, 1, 1);
-                gbc.fill = GridBagConstraints.BOTH;
-                gbc.gridx = x;
-                gbc.gridy = y;
-                if (y % 2 == 0) {
-                    gbc.weighty = slotThickness;
-                } else {
-                    gbc.weighty = 1;
-                    int arrayX = x;
-                    int arrayY = Math.max((y - 1) >> 1, 0);
-                    
-                    int index = arrayY * m_size + arrayX;
-                    m_horizontalWalls[index * 3] = button;
-                }
-                if (x % 2 == 0) {
-                    gbc.weightx = slotThickness;
-                } else {
-                    gbc.weightx = 1;
-                    int arrayX = Math.max((x - 1) >> 1, 0);
-                    int arrayY = y;
-                    int index = arrayY * m_size + arrayX;
-                    m_verticalWalls[index * 3] = button;
-                    
-                    if (gbc.weighty != gbc.weightx) {
-                        
-                        // si c'est un mur horizontal
-                        int wallX = (x - 1) / 2;
-                        int wallY = y / 2;
-                        button.addActionListener(actionEvent -> {
-                            placeWall(wallX, wallY, Orientation.VERTICAL, Color.RED);
-                        });
-                    }
+                button.setOpaque(true);
+                
+                if (isCell) {
+                    m_cells[(y / 2) * m_boardSize + (x / 2)] = (CellButton) button;
                 }
                 
-                if (gbc.weighty != gbc.weightx && y % 2 != 0) { // on le fait ici au lieux de le faire au dessus pour avoir le weighty et weightx de definit
-                    // si c'est un mur horizontal
+                // un croisement appartient aux deux tableaux : il est colorie
+                // quand on pose un mur vertical OU horizontal qui passe par lui
+                if (y % 2 != 0) {
+                    m_horizontalWalls[(((y - 1) / 2) * m_size + x) * 3] = button;
+                }
+                if (x % 2 != 0) {
+                    m_verticalWalls[(y * m_size + (x - 1) / 2) * 3] = button;
+                }
+                
+                if (isVerticalWall) {
+                    int wallX = (x - 1) / 2;
+                    int wallY = y / 2;
+                    button.addActionListener(actionEvent ->
+                            placeWall(wallX, wallY, Orientation.VERTICAL, Color.RED));
+                } else if (isHorizontalWall) {
                     int wallX = x / 2;
                     int wallY = (y - 1) / 2;
-                    button.addActionListener(actionEvent -> {
-                        placeWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED);
-                    });
+                    button.addActionListener(actionEvent ->
+                            placeWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED));
                 }
-                button.setOpaque(true);
-                if (x % 2 != 0 || y % 2 != 0) {
-                    button.setText(""); // les murs sont trop fins pour afficher du texte
-                }
+                
                 button.putClientProperty(BoardLayout.GRID_X, x);
                 button.putClientProperty(BoardLayout.GRID_Y, y);
                 panelBoard.add(button);
             }
         }
         add(panelBoard);
+        refreshPawns();
         setVisible(true);
     }
     
+    /**
+     * Relit la position des pions dans le modele et redessine les cases.
+     * La vue ne fait que consulter le modele.
+     */
+    public void refreshPawns() {
+        Board board = m_gameModel.getBoard();
+        for (int y = 0; y < m_boardSize; y++) {
+            for (int x = 0; x < m_boardSize; x++) {
+                PlayerModel pawn = board.getPawnAt(new Position(x, y));
+                Color color = (pawn == null) ? null : pawnColor(pawn.getStartingSide());
+                m_cells[y * m_boardSize + x].setPawnColor(color);
+            }
+        }
+    }
+    
+    // la couleur d'un pion est choisie par la vue, selon son cote de depart
+    private static Color pawnColor(Side side) {
+        return switch (side) {
+            case NORTH -> new Color(220, 40, 40);    // rouge
+            case SOUTH -> new Color(40, 90, 220);    // bleu
+            case EAST -> new Color(40, 170, 70);     // vert
+            case WEST -> new Color(235, 190, 30);    // jaune
+            case MIDDLE -> Color.BLACK;
+        };
+    }
     
     public void placeWall(int x, int y, Orientation orientation, Color color) {
         int index = 0;
@@ -137,85 +156,6 @@ public class GameBoardPanel extends JPanel {
             wall.setBackground(color);
             wall1.setBackground(color);
             wall2.setBackground(color);
-        }
-    }
-    
-    /**
-     * Layout qui place les cases et les murs sur une grille carree :
-     * toutes les cases ont la meme taille (carrees) et tous les murs,
-     * horizontaux comme verticaux, ont la meme epaisseur.
-     * Les colonnes/lignes paires sont des cases, les impaires des murs.
-     */
-    private class BoardLayout implements LayoutManager {
-        static final String GRID_X = "gridX";
-        static final String GRID_Y = "gridY";
-        private static final int GAP = 1;
-        
-        @Override
-        public void addLayoutComponent(String name, Component comp) {
-        }
-        
-        @Override
-        public void removeLayoutComponent(Component comp) {
-        }
-        
-        @Override
-        public Dimension preferredLayoutSize(Container parent) {
-            int side = sizeFor(40, 40 / slotThickness);
-            return new Dimension(side, side);
-        }
-        
-        @Override
-        public Dimension minimumLayoutSize(Container parent) {
-            int side = sizeFor(slotThickness, 1);
-            return new Dimension(side, side);
-        }
-        
-        private int nbCells() {
-            return (m_size + 1) / 2;
-        }
-        
-        private int nbWalls() {
-            return m_size / 2;
-        }
-        
-        private int sizeFor(int cell, int wall) {
-            return nbCells() * cell + nbWalls() * wall + (m_size + 1) * GAP;
-        }
-        
-        // position (en pixels) du debut de la ligne/colonne i
-        private int offset(int i, int cell, int wall) {
-            int nbCellsBefore = (i + 1) / 2;
-            int nbWallsBefore = i / 2;
-            return nbCellsBefore * cell + nbWallsBefore * wall + (i + 1) * GAP;
-        }
-        
-        @Override
-        public void layoutContainer(Container parent) {
-            Insets in = parent.getInsets();
-            int available = Math.min(parent.getWidth() - in.left - in.right,
-                    parent.getHeight() - in.top - in.bottom);
-            available -= (m_size + 1) * GAP;
-            
-            // une unite = epaisseur d'un mur ; une case = slotThickness unites
-            int unit = Math.max(1, available / (nbCells() * slotThickness + nbWalls()));
-            int cell = unit * slotThickness;
-            int wall = unit;
-            
-            int side = sizeFor(cell, wall);
-            int originX = in.left + (parent.getWidth() - in.left - in.right - side) / 2;
-            int originY = in.top + (parent.getHeight() - in.top - in.bottom - side) / 2;
-            
-            for (Component c : parent.getComponents()) {
-                if (!(c instanceof JComponent jc)) continue;
-                Object gx = jc.getClientProperty(GRID_X);
-                Object gy = jc.getClientProperty(GRID_Y);
-                if (!(gx instanceof Integer x) || !(gy instanceof Integer y)) continue;
-                
-                int w = (x % 2 == 0) ? cell : wall;
-                int h = (y % 2 == 0) ? cell : wall;
-                c.setBounds(originX + offset(x, cell, wall), originY + offset(y, cell, wall), w, h);
-            }
         }
     }
 }

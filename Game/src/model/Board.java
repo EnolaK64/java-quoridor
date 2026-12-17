@@ -12,17 +12,13 @@ public class Board {
     
     public Board(int size) {
         m_boardSize = size;
-        for (int i = 0; i < m_boardSize; i++) {
-            m_pawns.add(null);
-        }
     }
     
     public void movePawn(Position startingPosition, Position endPosition) {
-                for(PlayerModel pawn : m_pawns){
-                    if(pawn.getPosition().equals(startingPosition)){
-                        pawn.setPosition(endPosition);
-                    }
-                }
+        PlayerModel pawn = getPawnAt(startingPosition);
+        if (pawn != null) {
+            pawn.setPosition(endPosition);
+        }
     }
     
     /**
@@ -123,7 +119,7 @@ public class Board {
             return false;
         }
         
-        if (!hasPawn(destPosition)) {
+        if (hasPawn(destPosition)) { // case d'arrivee deja occupee
             return false;
         }
         
@@ -180,10 +176,7 @@ public class Board {
     }
     
     public boolean hasPawn(Position position) {
-        if (!posInsideBoard(position)) {
-            return false;
-        }
-        return m_pawns.get(posToIndex(position)) == null;
+        return getPawnAt(position) != null;
     }
     
     public void placeGum(Position pos) {
@@ -195,8 +188,9 @@ public class Board {
     }
     
     public PlayerModel getPawnAt(Position pos) {
+        // Position n'a pas de equals : on compare les coordonnees
         for (PlayerModel player : m_pawns) {
-            if (player.getPosition().equals(pos)) {
+            if (player.getX() == pos.getX() && player.getY() == pos.getY()) {
                 return player;
             }
         }
