@@ -11,7 +11,8 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     private JButton[] m_horizontalWalls;
     private JButton[] m_verticalWalls;
     private int m_size = 9;
-    private final int slotThickness = 16;
+    private static final int CELL_SIZE = 50;       // cote d'une case, en pixels
+    private static final int WALL_THICKNESS = 12;  // epaisseur d'un mur, en pixels
     private Game m_gameModel;
     private int m_boardSize;       // nombre de grosses cases par cote
     private CellButton[] m_cells;  // grosses cases, index = y * m_boardSize + x
@@ -43,7 +44,11 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         JPanel panelBoard = new JPanel();
         panelBoard.setBackground(new Color(0, 0, 0));
 
-        panelBoard.setLayout(new BoardLayout(m_size, slotThickness));
+        // chaque bouton a une taille fixe : les cases sont carrees
+        // et tous les murs ont la meme epaisseur
+        panelBoard.setLayout(new GridBagLayout());
+        // ferme le trait de 1 px a droite et en bas du plateau
+        panelBoard.setBorder(BorderFactory.createEmptyBorder(0, 0, 1, 1));
 
         for (int x = 0; x < m_size; x++) {
             for (int y = 0; y < m_size; y++) {
@@ -56,6 +61,8 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                 JButton button = isCell ? new CellButton() : new JButton();
                 button.setBackground(new Color(255, 255, 255));
                 button.setOpaque(true);
+                button.setBorderPainted(false); // pas de bordure : le trait vient du fond noir
+                button.setFocusPainted(false);  // pas de rectangle de focus apres un clic
 
                 if (isCell) {
                     int cellX = x / 2;
@@ -85,13 +92,22 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                             placeWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED));
                 }
 
-                button.putClientProperty(BoardLayout.GRID_X, x);
-                button.putClientProperty(BoardLayout.GRID_Y, y);
-                panelBoard.add(button);
+                int width = (x % 2 == 0) ? CELL_SIZE : WALL_THICKNESS;
+                int height = (y % 2 == 0) ? CELL_SIZE : WALL_THICKNESS;
+                Dimension size = new Dimension(width, height);
+                button.setPreferredSize(size);
+                button.setMinimumSize(size); // sinon GridBagLayout l'ecrase si la fenetre est trop petite
+
+                GridBagConstraints gbc = new GridBagConstraints();
+                gbc.gridx = x;
+                gbc.gridy = y;
+                gbc.fill = GridBagConstraints.BOTH;
+                gbc.insets = new Insets(1, 1, 0, 0); // 1 px de fond noir a gauche et au dessus
+                panelBoard.add(button, gbc);
             }
         }
-        // marge autour du plateau, qui reste carre et centre
-        JPanel boardContainer = new JPanel(new SquareLayout());
+        // GridBagLayout avec un seul composant sans poids : le plateau est centre
+        JPanel boardContainer = new JPanel(new GridBagLayout());
         boardContainer.setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));
         boardContainer.add(panelBoard);
         add(boardContainer, BorderLayout.CENTER);
@@ -153,8 +169,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         if (!m_reachableCells[y * m_boardSize + x]) {
             return;
         }
-//        System.out.println("x : " + x + " y : " + y);
-        m_controller.movePawn(new Position(x, y)); //TODO : à décommenter quand le game passera les tours comme il le faut
+        m_controller.movePawn(new Position(x, y));
 
     }
 
