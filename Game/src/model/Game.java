@@ -241,7 +241,7 @@ public class Game {
     }
 
 
-    public boolean placeWall(ActionWall wall) {
+    public boolean placeWall(Wall wall) {
         if (m_gameEnded) {
             return false;
         }
@@ -249,8 +249,9 @@ public class Game {
         if (player.getRemainingWalls() <= 0) {
             return false;
         }
-
-        return m_board.placeWall(wall.getPosition(), wall.getOrientation());
+        boolean wallPlaced = m_board.placeWall(wall.getPosition(), wall.getOrientation());
+        nextTurn();
+        return wallPlaced;
     }
 
     public void setWallPlacingStrategy(WallPlacingStrategy strategy) {

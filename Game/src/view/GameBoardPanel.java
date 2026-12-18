@@ -17,6 +17,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     private CellButton[] m_cells;  // grosses cases, index = y * m_boardSize + x
     private boolean[] m_reachableCells; // true = le joueur actuel peut s'y deplacer
     private GameController m_controller;
+    private RemainingWallsPanel m_remainingWallsPanel; // murs restants de chaque joueur, a droite
 
     private static final Color CELL_COLOR = new Color(255, 255, 255);
     private static final Color REACHABLE_CELL_COLOR = new Color(170, 230, 170); // vert clair
@@ -35,9 +36,8 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         m_verticalWalls = new JButton[m_size * m_size * 3];
 
 
-        BoxLayout layoutWindow = new BoxLayout(this, BoxLayout.Y_AXIS);
-
-        setLayout(layoutWindow);
+        // plateau au centre, panneau d'informations a droite
+        setLayout(new BorderLayout());
 
 
         JPanel panelBoard = new JPanel();
@@ -90,7 +90,15 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                 panelBoard.add(button);
             }
         }
-        add(panelBoard);
+        // marge autour du plateau, qui reste carre et centre
+        JPanel boardContainer = new JPanel(new SquareLayout());
+        boardContainer.setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));
+        boardContainer.add(panelBoard);
+        add(boardContainer, BorderLayout.CENTER);
+
+        m_remainingWallsPanel = new RemainingWallsPanel(gameModel);
+        add(m_remainingWallsPanel, BorderLayout.EAST);
+
         refreshPawns();
         refreshReachableCells();
 
@@ -166,7 +174,8 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     }
 
     // la couleur d'un pion est choisie par la vue, selon son cote de depart
-    private static Color pawnColor(Side side) {
+    // (visible dans le package : RemainingWallsPanel reutilise les memes couleurs)
+    static Color pawnColor(Side side) {
         return switch (side) {
             case NORTH -> new Color(220, 40, 40);    // rouge
             case SOUTH -> new Color(40, 90, 220);    // bleu
@@ -182,9 +191,12 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         int index2 = 0;
 
         // on enregistre le mur dans le modele ; s'il est refuse on ne dessine rien
-        if (!m_gameModel.placeWall(new ActionWall(new Position(x, y), orientation))) {
+        Wall wallToPlace = new Wall(new Position(x, y), orientation);
+        if (!m_gameModel.canPlaceWall(wallToPlace)) {
             return;
         }
+
+        m_controller.placeWall(wallToPlace);
 
         JButton[] array = null;
         switch (orientation) {
@@ -220,5 +232,6 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     public void updateHumanTurn(PlayerModel player) {
         refreshPawns();
         refreshReachableCells();
+        m_remainingWallsPanel.refresh();
     }
 }

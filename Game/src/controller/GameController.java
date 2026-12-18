@@ -1,9 +1,7 @@
 package controller;
 
-import model.ActionWall;
-import model.Game;
-import model.GameConfig;
-import model.Position;
+import model.*;
+
 public class GameController {
     private Game m_game;
 
@@ -21,8 +19,8 @@ public class GameController {
         m_game.moveTo(destination);
     }
 
-    public boolean placeWall(ActionWall action) {
-        return m_game.placeWall(action);
+    public void placeWall(Wall wallToPlace) {
+        m_game.placeWall(wallToPlace);
     };
 
     public void startNewGame(GameConfig config){
