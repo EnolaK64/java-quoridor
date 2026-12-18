@@ -102,6 +102,10 @@ public class Game {
     public Board getBoard() {
         return m_board;
     }
+    
+    public boolean hasWall(Wall wall){
+        return m_board.hasWall(wall.getPosition(), wall.getOrientation());
+    }
 
     public int getRound() {
         return m_round;
