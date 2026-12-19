@@ -16,7 +16,7 @@ public class GameEndPanel extends JPanel {
         JLabel title = new JLabel("Partie terminée !");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 28f)); // Changer la taille de la police
 
-        JLabel winnerLabel = new JLabel("Gagnant : " + RemainingWallsPanel.sideName(winner.getStartingSide()));
+        JLabel winnerLabel = new JLabel("Gagnant : " + GameStatsPanel.sideName(winner.getStartingSide()));
         winnerLabel.setFont(winnerLabel.getFont().deriveFont(Font.BOLD, 20f));
         winnerLabel.setForeground(GameBoardPanel.pawnColor(winner.getStartingSide()));
 

@@ -21,7 +21,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     private CellButton[] m_cells;  // grosses cases, index = y * m_boardSize + x
     private boolean[] m_reachableCells; // true = le joueur actuel peut s'y deplacer
     private GameController m_controller;
-    private RemainingWallsPanel m_remainingWallsPanel; // murs restants de chaque joueur, a droite
+    private GameStatsPanel m_statsPanel; // statistiques de la partie, a droite (selon le mode de jeu)
 
     private static final Color CELL_COLOR = new Color(255, 255, 255);
     private static final Color REACHABLE_CELL_COLOR = new Color(170, 230, 170); // vert clair
@@ -160,8 +160,12 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         boardContainer.add(panelBoard);
         add(boardContainer, BorderLayout.CENTER);
 
-        m_remainingWallsPanel = new RemainingWallsPanel(gameModel);
-        add(m_remainingWallsPanel, BorderLayout.EAST);
+        m_statsPanel = switch (gameModel.getGameMode()) {
+            case NORMAL -> new NormalStatsPanel(gameModel);
+            case PACMAN -> new PacmanStatsPanel(gameModel);
+        };
+        m_statsPanel.refresh();
+        add(m_statsPanel, BorderLayout.EAST);
 
         refreshPawns();
         refreshReachableCells();
@@ -240,7 +244,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     }
 
     // la couleur d'un pion est choisie par la vue, selon son cote de depart
-    // (visible dans le package : RemainingWallsPanel réutilisé les memes couleurs).
+    // (visible dans le package : les panneaux de statistiques réutilisent les memes couleurs).
     static Color pawnColor(Side side) {
         return switch (side) {
             case NORTH -> new Color(220, 40, 40);    // rouge
@@ -308,6 +312,6 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     public void updateHumanTurn(PlayerModel player) {
         refreshPawns();
         refreshReachableCells();
-        m_remainingWallsPanel.refresh();
+        m_statsPanel.refresh();
     }
 }

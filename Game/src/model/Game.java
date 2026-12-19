@@ -21,6 +21,7 @@ public class Game {
     private GameMode m_gameMode;
     private int m_steps;
     private ArrayList<Position> m_startPositions = new ArrayList<>();
+    private PacmanPlayer m_pacman; // null en mode classique
 
     public void addObserver(GameObserver observer) {
         m_observers.add(observer);
@@ -45,6 +46,7 @@ public class Game {
         // on repart de listes vides : sinon les joueurs de la partie précédente s'accumulent
         m_players.clear();
         m_startPositions.clear();
+        m_pacman = null;
         m_gameEnded = false;
         m_winner = null;
         m_currentPlayerIndex = 0;
@@ -75,7 +77,8 @@ public class Game {
     public void setupPacman() {
         int size = m_board.getBoardWidth();
         int middle = size / 2;
-        addPlayer(new PacmanPlayer(Side.MIDDLE));
+        m_pacman = new PacmanPlayer(Side.MIDDLE);
+        addPlayer(m_pacman);
         addPlayer(new GhostPlayer(Side.WEST));
         addPlayer(new GhostPlayer(Side.EAST));
         addPlayer(new GhostPlayer(Side.NORTH));
@@ -112,6 +115,15 @@ public class Game {
 
     public Board getBoard() {
         return m_board;
+    }
+
+    public GameMode getGameMode() {
+        return m_gameMode;
+    }
+
+    // pac-man de la partie en cours (null en mode classique)
+    public PacmanPlayer getPacman() {
+        return m_pacman;
     }
     
     public boolean hasWall(Wall wall){
