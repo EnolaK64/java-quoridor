@@ -5,9 +5,10 @@ public class GameConfig {
     private final GameMode m_gameMode;
     private int m_boardSize;
     private int m_numberPlayer;
+    private int m_numberWalls; // murs de chaque joueur (mode classique)
     private WallPlacingStrategy m_wallPlacingStrategy;
     
-    public GameConfig(GameMode gameMode,  SizeBoard size, int numberPlayer, WallPlacingStrategy placingStrategy){
+    public GameConfig(GameMode gameMode,  SizeBoard size, int numberPlayer, int numberWalls, WallPlacingStrategy placingStrategy){
         m_gameMode = gameMode;
         switch (size){
             case SMALL -> m_boardSize = 9;
@@ -15,6 +16,7 @@ public class GameConfig {
         }
         
         m_numberPlayer = numberPlayer;
+        m_numberWalls = numberWalls;
         m_wallPlacingStrategy = placingStrategy;
         
     }
@@ -27,6 +29,10 @@ public class GameConfig {
         return m_numberPlayer;
     }
     
+    public int getNumberWalls() {
+        return m_numberWalls;
+    }
+
     public GameMode getGameMode(){
         return m_gameMode;
     }

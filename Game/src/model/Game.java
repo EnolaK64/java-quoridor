@@ -9,6 +9,7 @@ import java.util.ArrayList;
 
 public class Game {
     private static final int GUM_STEPS = 3;
+    public static final int FOUR_PLAYERS_WALLS = 5; // public : l'ecran de configuration l'affiche
     private Board m_board;
     private ArrayList<PlayerModel> m_players = new ArrayList<>();
     private ArrayList<GameObserver> m_observers = new ArrayList<>();
@@ -52,7 +53,7 @@ public class Game {
         m_currentPlayerIndex = 0;
         m_round = 0;
         if (m_gameMode == GameMode.NORMAL) {
-            setupNormal(config.getNumberPlayer());
+            setupNormal(config.getNumberPlayer(), config.getNumberWalls());
         } else {
             setupPacman();
         }
@@ -64,8 +65,12 @@ public class Game {
         getCurrentPlayer().notifyHumanTurn();
     }
 
-    public void setupNormal(int numberPlayers) {
-        int walls = 20 / numberPlayers;     // 10 each with 2 players, 5 each with 4
+    // walls : nombre de murs de chaque joueur, choisi dans l'ecran de configuration ;
+    // a 4 joueurs, la regle officielle impose 5 murs chacun
+    public void setupNormal(int numberPlayers, int walls) {
+        if (numberPlayers == 4) {
+            walls = FOUR_PLAYERS_WALLS;
+        }
         addPlayer(new PawnPlayer(Side.NORTH, walls));
         addPlayer(new PawnPlayer(Side.SOUTH, walls));
         if (numberPlayers == 4) {
