@@ -133,9 +133,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                             if (!gameModel.hasWall(new Wall(new Position(wallX, wallY), Orientation.HORIZONTAL))) {
                                 if (gameModel.canPlaceWall(new Wall(new Position(wallX, wallY), Orientation.HORIZONTAL))) {
                                     // la souris vient de sortir bouton
-                                    if (gameModel.canPlaceWall(new Wall(new Position(wallX, wallY), Orientation.VERTICAL))) {
-                                        paintWall(wallX, wallY, Orientation.HORIZONTAL, Color.WHITE);
-                                    }
+                                    paintWall(wallX, wallY, Orientation.HORIZONTAL, Color.WHITE);
                                 }
                             }
                         }
@@ -185,7 +183,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         PlayerModel currentPlayer = m_gameModel.getCurrentPlayer();
         Position position = currentPlayer.getPosition();
 
-        // on remet toutes les cases a l'etat normal
+        // on remet toutes les cases à l'état normal
         for (int i = 0; i < m_cells.length; i++) {
             m_reachableCells[i] = false;
             m_cells[i].setBackground(CELL_COLOR);
