@@ -269,6 +269,11 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                 break;
         }
 
+        // pour éviter de tester un mur qui impliquerait des murs en dehors du plateau
+        if(index >= array.length || index1 >= array.length || index2 >= array.length){
+            return;
+        }
+
 //        for (int i = 0; i < m_size * m_size; i++) {
         JButton wall = array[index];
         JButton wall1 = array[index1];
@@ -284,7 +289,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     public void placeWall(int x, int y, Orientation orientation, Color color) {
         
         
-        // on enregistre le mur dans le modele ; s'il est refuse on ne dessine rien
+        // on enregistre le mur dans le modèle ; s'il est refusé, on ne dessine rien
         Wall wallToPlace = new Wall(new Position(x, y), orientation);
         if (!m_gameModel.canPlaceWall(wallToPlace)) {
             return;
