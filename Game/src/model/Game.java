@@ -42,6 +42,9 @@ public class Game {
         m_config = config;
         m_gameMode = config.getGameMode();
         m_board = new Board(config.getBoardSize());
+        // on repart de listes vides : sinon les joueurs de la partie précédente s'accumulent
+        m_players.clear();
+        m_startPositions.clear();
         m_gameEnded = false;
         m_winner = null;
         m_currentPlayerIndex = 0;
