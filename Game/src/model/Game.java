@@ -228,9 +228,6 @@ public class Game {
                 return true;
             }
         } else {
-            if (m_board.hasGum(destination)) {
-                return false;
-            }
             if (otherPawn != null && !(otherPawn instanceof PacmanPlayer)) {
                 return false;
             }

@@ -231,9 +231,12 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         Board board = m_gameModel.getBoard();
         for (int y = 0; y < m_boardSize; y++) {
             for (int x = 0; x < m_boardSize; x++) {
-                PlayerModel pawn = board.getPawnAt(new Position(x, y));
+                Position position = new Position(x, y);
+                PlayerModel pawn = board.getPawnAt(position);
                 Color color = (pawn == null) ? null : pawnColor(pawn.getStartingSide());
-                m_cells[y * m_boardSize + x].setPawnColor(color);
+                CellButton cell = m_cells[y * m_boardSize + x];
+                cell.setPawnColor(color);
+                cell.setGum(board.hasGum(position)); // les pac-gommes mangees disparaissent
             }
         }
     }

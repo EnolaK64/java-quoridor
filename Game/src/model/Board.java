@@ -131,6 +131,11 @@ public class Board {
             return false;
         }
 
+        // case d'arrivee avec une pac-gomme : interdite aux fantomes
+        if (hasGum(destPosition) && (mover == null || !mover.canWalkOnGum())) {
+            return false;
+        }
+
         return !hasWall(pos1ToCheck, orientationToCheck) &&
                 !hasWall(pos2ToCheck, orientationToCheck);
     }

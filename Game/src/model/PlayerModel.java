@@ -123,6 +123,11 @@ public abstract class PlayerModel {
     public void endTurn() {
     }
 
+    // par defaut, un pion peut aller sur une case contenant une pac-gomme
+    public boolean canWalkOnGum() {
+        return true;
+    }
+
     public int getX() {
         return m_position.getX();
 

@@ -22,4 +22,10 @@ public class GhostPlayer extends PlayerModel {
     public boolean canBeReachedByPacman() {
         return true;
     }
+
+    // les fantomes ne peuvent pas stationner sur une case contenant une pac-gomme
+    @Override
+    public boolean canWalkOnGum() {
+        return false;
+    }
 }
