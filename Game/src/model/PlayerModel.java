@@ -119,6 +119,31 @@ public abstract class PlayerModel {
         return false;
     }
 
+    /**
+     * Action qui va avec canMoveOnto : ce pion arrive sur la case occupee par other.
+     * Double dispatch : chaque sous-classe dit a other par qui il est atteint.
+     *
+     * @return true si la rencontre termine le deplacement (manche ou partie finie),
+     *         false si le pion continue et prend la case
+     */
+    public boolean moveOnto(PlayerModel other, Game game) {
+        return false;
+    }
+
+    // ce pion est atteint par pac-man (rien par defaut)
+    public boolean reachedByPacman(PlayerModel pacman, Game game) {
+        return false;
+    }
+
+    // ce pion est atteint par un fantome (rien par defaut)
+    public boolean reachedByGhost(PlayerModel ghost, Game game) {
+        return false;
+    }
+
+    // ce pion arrive sur une pac-gomme (rien par defaut : seul pac-man peut y aller)
+    public void eatGum() {
+    }
+
     // appele par Game quand le tour de ce joueur se termine (rien a faire par defaut)
     public void endTurn() {
     }

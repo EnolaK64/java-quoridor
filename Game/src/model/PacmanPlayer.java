@@ -12,6 +12,7 @@ public class PacmanPlayer extends PlayerModel {
     public PacmanPlayer(Side startingSide){
         super(startingSide, 0, 3);
     }
+    @Override
     public void eatGum(){
         m_gumEaten++;
         m_powered = true;
@@ -40,6 +41,18 @@ public class PacmanPlayer extends PlayerModel {
     // un fantome peut attraper Pacman
     @Override
     public boolean canBeReachedByGhost() {
+        return true;
+    }
+
+    @Override
+    public boolean moveOnto(PlayerModel other, Game game) {
+        return other.reachedByPacman(this, game);
+    }
+
+    // pac-man est attrape : il perd une vie, la manche (ou la partie) se termine
+    @Override
+    public boolean reachedByGhost(PlayerModel ghost, Game game) {
+        game.pacmanCaught(this, ghost);
         return true;
     }
 }

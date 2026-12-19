@@ -28,4 +28,16 @@ public class GhostPlayer extends PlayerModel {
     public boolean canWalkOnGum() {
         return false;
     }
+
+    @Override
+    public boolean moveOnto(PlayerModel other, Game game) {
+        return other.reachedByGhost(this, game);
+    }
+
+    // le fantome est mange : il est retire du plateau, pac-man prend sa case
+    @Override
+    public boolean reachedByPacman(PlayerModel pacman, Game game) {
+        game.ghostEaten(this);
+        return false;
+    }
 }

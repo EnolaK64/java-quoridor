@@ -201,49 +201,34 @@ public class Game {
     }
 
     private boolean movePacman(PlayerModel player, Position position, Position destination, Side side) {
-        // murs, et case occupee par un pion que ce joueur n'a pas le droit d'atteindre
+        // murs, pac-gomme interdite aux fantomes, case occupee par un pion que ce joueur n'a pas le droit d'atteindre
         if (!m_board.canMove(position, side)) {
             return false;
         }
-        PlayerModel otherPawn = m_board.getPawnAt(destination);
-        if (player instanceof PacmanPlayer pacman) {
-            if (otherPawn != null) {
-                otherPawn.decreaseLives();
-                m_board.removePawn(otherPawn);
-            }
-            m_board.movePawn(position, destination);
-            pacman.incrementMove();
+        player.incrementMove();
 
-            if (m_board.hasGum(destination)) {
-                m_board.removeGum(destination);
-                pacman.eatGum();
-                if (m_board.getRemainingGums() == 0) {
-                    endGame(pacman);
-                    return true;
-                }
-                // pac-man s'arrete sur la pac-gomme et repart de cette case
-                // avec exactement GUM_STEPS cases bonus : ce pas-ci n'est pas decompte
-                m_steps = GUM_STEPS;
-                getCurrentPlayer().notifyHumanTurn();
-                return true;
-            }
-        } else {
-            if (otherPawn != null && !(otherPawn instanceof PacmanPlayer)) {
-                return false;
-            }
-            player.incrementMove();
-            if (otherPawn != null) {
-                //catch pacman;
-                otherPawn.decreaseLives();
-                if (!otherPawn.isAlive()) {
-                    endGame(player);              //ghosts win
-                } else {
-                    resetRound();
-                }
-                return true;
-            }
-            m_board.movePawn(position, destination);
+        // case occupee : c'est le pion qui se deplace qui sait ce qui se passe (double dispatch)
+        PlayerModel otherPawn = m_board.getPawnAt(destination);
+        if (otherPawn != null && player.moveOnto(otherPawn, this)) {
+            return true; // pac-man attrape : manche reinitialisee ou partie terminee
         }
+        m_board.movePawn(position, destination);
+
+        // seul pac-man peut arriver ici (canWalkOnGum)
+        if (m_board.hasGum(destination)) {
+            m_board.removeGum(destination);
+            player.eatGum();
+            if (m_board.getRemainingGums() == 0) {
+                endGame(player);
+                return true;
+            }
+            // pac-man s'arrete sur la pac-gomme et repart de cette case
+            // avec exactement GUM_STEPS cases bonus : ce pas-ci n'est pas decompte
+            m_steps = GUM_STEPS;
+            getCurrentPlayer().notifyHumanTurn();
+            return true;
+        }
+
         // le pion a fait un pas : s'il lui en reste, il rejoue,
         // sinon on passe au joueur suivant
         m_steps--;
@@ -255,6 +240,23 @@ public class Game {
             nextTurn(); // nextTurn previent deja la vue
         }
         return false;
+    }
+
+    // appele par GhostPlayer.reachedByPacman : le fantome mange est retire du plateau
+    void ghostEaten(PlayerModel ghost) {
+        ghost.decreaseLives();
+        m_board.removePawn(ghost);
+    }
+
+    // appele par PacmanPlayer.reachedByGhost : pac-man perd une vie,
+    // les fantomes gagnent s'il n'en a plus, sinon on recommence une manche
+    void pacmanCaught(PlayerModel pacman, PlayerModel ghost) {
+        pacman.decreaseLives();
+        if (!pacman.isAlive()) {
+            endGame(ghost);
+        } else {
+            resetRound();
+        }
     }
 
 
