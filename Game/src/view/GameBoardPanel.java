@@ -10,7 +10,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class GameBoardPanel extends JPanel implements TurnObserver {
-    
+
     private JButton[] m_horizontalWalls;
     private JButton[] m_verticalWalls;
     private int m_size = 9;
@@ -22,11 +22,11 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
     private boolean[] m_reachableCells; // true = le joueur actuel peut s'y deplacer
     private GameController m_controller;
     private RemainingWallsPanel m_remainingWallsPanel; // murs restants de chaque joueur, a droite
-    
+
     private static final Color CELL_COLOR = new Color(255, 255, 255);
     private static final Color REACHABLE_CELL_COLOR = new Color(170, 230, 170); // vert clair
-    
-    
+
+
     public GameBoardPanel(GameController controller, Game gameModel) {
         m_gameModel = gameModel;
         m_controller = controller;
@@ -38,21 +38,21 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         m_reachableCells = new boolean[m_boardSize * m_boardSize];
         m_horizontalWalls = new JButton[m_size * m_size * 3];
         m_verticalWalls = new JButton[m_size * m_size * 3];
-        
-        
+
+
         // plateau au centre, panneau d'informations a droite
         setLayout(new BorderLayout());
-        
-        
+
+
         JPanel panelBoard = new JPanel();
         panelBoard.setBackground(new Color(0, 0, 0));
-        
+
         // chaque bouton a une taille fixe : les cases sont carrees
         // et tous les murs ont la meme epaisseur
         panelBoard.setLayout(new GridBagLayout());
-        // ferme le trait de 1 px a droite et en bas du plateau
+        // ferme le trait de 1 px à droite et en bas du plateau
         panelBoard.setBorder(BorderFactory.createEmptyBorder(0, 0, 1, 1));
-        
+
         for (int x = 0; x < m_size; x++) {
             for (int y = 0; y < m_size; y++) {
                 // colonnes/lignes paires = cases, impaires = murs
@@ -60,21 +60,21 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                 boolean isVerticalWall = x % 2 != 0 && y % 2 == 0;
                 boolean isHorizontalWall = x % 2 == 0 && y % 2 != 0;
                 // le reste (x et y impairs) = croisement entre deux murs
-                
+
                 JButton button = isCell ? new CellButton() : new JButton();
                 button.setBackground(new Color(255, 255, 255));
                 button.setOpaque(true);
                 button.setBorderPainted(false); // pas de bordure : le trait vient du fond noir
                 button.setFocusPainted(false);  // pas de rectangle de focus apres un clic
-                
+
                 if (isCell) {
                     int cellX = x / 2;
                     int cellY = y / 2;
                     m_cells[cellY * m_boardSize + cellX] = (CellButton) button;
                     button.addActionListener(actionEvent -> onCellClicked(cellX, cellY));
                 }
-                
-                // un croisement appartient aux deux tableaux : il est colorie
+
+                // un croisement appartient aux deux tableaux : il est colorié
                 // quand on pose un mur vertical OU horizontal qui passe par lui
                 if (y % 2 != 0) {
                     m_horizontalWalls[(((y - 1) / 2) * m_size + x) * 3] = button;
@@ -82,13 +82,13 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                 if (x % 2 != 0) {
                     m_verticalWalls[(y * m_size + (x - 1) / 2) * 3] = button;
                 }
-                
+
                 if (isVerticalWall) {
                     int wallX = (x - 1) / 2;
                     int wallY = y / 2;
                     button.addActionListener(actionEvent ->
                             placeWall(wallX, wallY, Orientation.VERTICAL, Color.RED));
-                    
+
                     button.addMouseListener(new MouseAdapter() {
                         @Override
                         public void mouseEntered(MouseEvent e) {
@@ -99,22 +99,24 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                                 }
                             }
                         }
-                        
+
                         @Override
                         public void mouseExited(MouseEvent e) {
                             if (!gameModel.hasWall(new Wall(new Position(wallX, wallY), Orientation.VERTICAL))) {
-                                // la souris vient d'entrer sur le bouton
-                                paintWall(wallX, wallY, Orientation.VERTICAL, Color.WHITE);
+                                // la souris vient de sortir du bouton
+                                if (gameModel.canPlaceWall(new Wall(new Position(wallX, wallY), Orientation.VERTICAL))) {
+                                    paintWall(wallX, wallY, Orientation.VERTICAL, Color.WHITE);
+                                }
                             }
                         }
                     });
-                    
+
                 } else if (isHorizontalWall) {
                     int wallX = x / 2;
                     int wallY = (y - 1) / 2;
                     button.addActionListener(actionEvent ->
                             placeWall(wallX, wallY, Orientation.HORIZONTAL, Color.RED));
-                    
+
                     button.addMouseListener(new MouseAdapter() {
                         @Override
                         public void mouseEntered(MouseEvent e) {
@@ -125,53 +127,55 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                                 }
                             }
                         }
-                        
+
                         @Override
                         public void mouseExited(MouseEvent e) {
                             if (!gameModel.hasWall(new Wall(new Position(wallX, wallY), Orientation.HORIZONTAL))) {
                                 if (gameModel.canPlaceWall(new Wall(new Position(wallX, wallY), Orientation.HORIZONTAL))) {
-                                    // la souris vient d'entrer sur le bouton
-                                    paintWall(wallX, wallY, Orientation.HORIZONTAL, Color.WHITE);
+                                    // la souris vient de sortir bouton
+                                    if (gameModel.canPlaceWall(new Wall(new Position(wallX, wallY), Orientation.VERTICAL))) {
+                                        paintWall(wallX, wallY, Orientation.HORIZONTAL, Color.WHITE);
+                                    }
                                 }
                             }
                         }
                     });
                 }
-                
+
                 int width = (x % 2 == 0) ? CELL_SIZE : WALL_THICKNESS;
                 int height = (y % 2 == 0) ? CELL_SIZE : WALL_THICKNESS;
                 Dimension size = new Dimension(width, height);
                 button.setPreferredSize(size);
-                button.setMinimumSize(size); // sinon GridBagLayout l'ecrase si la fenetre est trop petite
-                
+                button.setMinimumSize(size); // sinon GridBagLayout l'écrasé si la fenêtre est trop petite
+
                 GridBagConstraints gbc = new GridBagConstraints();
                 gbc.gridx = x;
                 gbc.gridy = y;
                 gbc.fill = GridBagConstraints.BOTH;
-                gbc.insets = new Insets(1, 1, 0, 0); // 1 px de fond noir a gauche et au dessus
+                gbc.insets = new Insets(1, 1, 0, 0); // 1 px de fond noir à gauche et au-dessus
                 panelBoard.add(button, gbc);
             }
         }
-        // GridBagLayout avec un seul composant sans poids : le plateau est centre
+        // GridBagLayout avec un seul composant sans poids : le plateau est centré
         JPanel boardContainer = new JPanel(new GridBagLayout());
         boardContainer.setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));
         boardContainer.add(panelBoard);
         add(boardContainer, BorderLayout.CENTER);
-        
+
         m_remainingWallsPanel = new RemainingWallsPanel(gameModel);
         add(m_remainingWallsPanel, BorderLayout.EAST);
-        
+
         refreshPawns();
         refreshReachableCells();
-        
-        // la vue est prevenue a chaque fois que c'est le tour d'un joueur
+
+        // la vue est prévenue à chaque fois que c'est le tour d'un joueur
         for (PlayerModel player : gameModel.getPlayers()) {
             player.addTurnObserver(this);
         }
-        
+
         setVisible(true);
     }
-    
+
     /**
      * Interroge le modele pour connaitre le joueur actuel et colorie en vert clair
      * les cases sur lesquelles il peut se deplacer.
@@ -180,13 +184,13 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         Board board = m_gameModel.getBoard();
         PlayerModel currentPlayer = m_gameModel.getCurrentPlayer();
         Position position = currentPlayer.getPosition();
-        
+
         // on remet toutes les cases a l'etat normal
         for (int i = 0; i < m_cells.length; i++) {
             m_reachableCells[i] = false;
             m_cells[i].setBackground(CELL_COLOR);
         }
-        
+
         // un pion ne se deplace que d'une case vers le nord, le sud, l'est ou l'ouest
         Side[] directions = {Side.NORTH, Side.SOUTH, Side.EAST, Side.WEST};
         for (Side side : directions) {
@@ -198,7 +202,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
             }
         }
     }
-    
+
     // case voisine de position dans la direction donnee
     private static Position neighbour(Position position, Side side) {
         return switch (side) {
@@ -209,16 +213,16 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
             case MIDDLE -> position;
         };
     }
-    
+
     private void onCellClicked(int x, int y) {
         // le clic ne fait rien si le joueur actuel ne peut pas aller sur cette case
         if (!m_reachableCells[y * m_boardSize + x]) {
             return;
         }
         m_controller.movePawn(new Position(x, y));
-        
+
     }
-    
+
     /**
      * Relit la position des pions dans le modele et redessine les cases.
      * La vue ne fait que consulter le modele.
@@ -233,9 +237,9 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
             }
         }
     }
-    
+
     // la couleur d'un pion est choisie par la vue, selon son cote de depart
-    // (visible dans le package : RemainingWallsPanel reutilise les memes couleurs)
+    // (visible dans le package : RemainingWallsPanel réutilisé les memes couleurs).
     static Color pawnColor(Side side) {
         return switch (side) {
             case NORTH -> new Color(220, 40, 40);    // rouge
@@ -245,12 +249,12 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
             case MIDDLE -> new Color(235, 190, 30);
         };
     }
-    
+
     public void paintWall(int x, int y, Orientation orientation, Color color) {
         int index = 0;
         int index1 = 0;
         int index2 = 0;
-        
+
         JButton[] array = null;
         switch (orientation) {
             case HORIZONTAL:
@@ -270,7 +274,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         }
 
         // pour éviter de tester un mur qui impliquerait des murs en dehors du plateau
-        if(index >= array.length || index1 >= array.length || index2 >= array.length){
+        if (index >= array.length || index1 >= array.length || index2 >= array.length) {
             return;
         }
 
@@ -278,27 +282,27 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         JButton wall = array[index];
         JButton wall1 = array[index1];
         JButton wall2 = array[index2];
-        
+
         if (wall != null) {
             wall.setBackground(color);
             wall1.setBackground(color);
             wall2.setBackground(color);
         }
     }
-    
+
     public void placeWall(int x, int y, Orientation orientation, Color color) {
-        
-        
+
+
         // on enregistre le mur dans le modèle ; s'il est refusé, on ne dessine rien
         Wall wallToPlace = new Wall(new Position(x, y), orientation);
         if (!m_gameModel.canPlaceWall(wallToPlace)) {
             return;
         }
-        
+
         m_controller.placeWall(wallToPlace);
         paintWall(x, y, orientation, color);
     }
-    
+
     @Override
     public void updateHumanTurn(PlayerModel player) {
         refreshPawns();
