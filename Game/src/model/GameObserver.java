@@ -5,4 +5,6 @@ public interface GameObserver {
 
     public void updateNewGame();
 
+    public void updateBackToMenu();
+
 }

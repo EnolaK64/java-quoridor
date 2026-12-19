@@ -15,6 +15,9 @@ public class GameController {
     public void restartGame() {
         m_game.restartGame();
     }
+    public void backToMenu() {
+        m_game.backToMenu();
+    }
     public void movePawn(Position destination) {
         m_game.moveTo(destination);
     }

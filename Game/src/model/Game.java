@@ -34,6 +34,10 @@ public class Game {
         for (GameObserver o : m_observers) o.updateGameEnded(m_winner);
     }
 
+    private void notifyBackToMenu() {
+        for (GameObserver o : m_observers) o.updateBackToMenu();
+    }
+
     public void setupNewGame(GameConfig config) {
         m_config = config;
         m_gameMode = config.getGameMode();
@@ -87,6 +91,10 @@ public class Game {
 
     public void restartGame() {
         setupNewGame(m_config);
+    }
+
+    public void backToMenu() {
+        notifyBackToMenu();
     }
 
 

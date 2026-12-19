@@ -1,5 +1,6 @@
 package view;
 
+import controller.GameController;
 import model.PlayerModel;
 
 import javax.swing.*;
@@ -11,7 +12,7 @@ import java.awt.*;
  */
 public class GameEndPanel extends JPanel {
 
-    public GameEndPanel(PlayerModel winner) {
+    public GameEndPanel(GameController controller, PlayerModel winner) {
         JLabel title = new JLabel("Partie terminée !");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 28f)); // Changer la taille de la police
 
@@ -25,8 +26,8 @@ public class GameEndPanel extends JPanel {
         JLabel wallsLabel = new JLabel("Murs placés : " + winner.getPlacedWalls());
         wallsLabel.setFont(wallsLabel.getFont().deriveFont(16f));
 
-        // TODO : comportement du bouton (retour au menu de configuration) à définir
         JButton backToMenu = new JButton("Retour au menu");
+        backToMenu.addActionListener(actionEvent -> controller.backToMenu());
 
         // ----- Mise en page -----
 
