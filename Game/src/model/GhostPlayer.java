@@ -4,8 +4,16 @@ import model.PlayerModel;
 import model.Side;
 
 public class GhostPlayer extends PlayerModel {
+    private static final int GHOST_LIVES = 1;
+
     public GhostPlayer(Side startingSide){
-        super(startingSide, 0, 1);
+        super(startingSide, 0, GHOST_LIVES);
+    }
+
+    // nouvelle manche : les fantomes manges reviennent en jeu (regle officielle)
+    @Override
+    public void revive() {
+        setLives(GHOST_LIVES);
     }
     @Override
     public int getMaxSteps() {

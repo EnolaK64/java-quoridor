@@ -82,8 +82,14 @@ public abstract class PlayerModel {
         return m_lives;
     }
 
+    // appele au debut d'une nouvelle manche (rien par defaut :
+    // pac-man, par exemple, ne recupere pas les vies qu'il a perdues)
     public void revive() {
+    }
 
+    // pour les sous-classes qui remettent leurs vies a zero (ex : revive)
+    protected void setLives(int lives) {
+        m_lives = lives;
     }
 
     public Position getPosition() {
