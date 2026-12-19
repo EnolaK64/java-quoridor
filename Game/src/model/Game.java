@@ -253,6 +253,7 @@ public class Game {
         if (player.getRemainingWalls() <= 0) {
             return false;
         }
+        player.decreaseRemainingWalls();
         boolean wallPlaced = m_board.placeWall(wall.getPosition(), wall.getOrientation());
         nextTurn();
         return wallPlaced;
@@ -263,7 +264,7 @@ public class Game {
     }
 
     public ArrayList<PlayerModel> getPlayers() {
-        return new ArrayList<>(m_players); // copie : la vue ne peut pas modifier la liste du modele
+        return new ArrayList<>(m_players); // copie : la vue ne peut pas modifier la liste du modèle
     }
 
     public PlayerModel getCurrentPlayer() {

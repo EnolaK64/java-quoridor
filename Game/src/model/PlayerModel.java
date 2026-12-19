@@ -24,11 +24,15 @@ public abstract class PlayerModel {
         return m_remainingWalls;
     }
 
+    public void decreaseRemainingWalls() {
+        m_remainingWalls--;
+    }
+
     public Side getStartingSide() {
         return m_startingSide;
     }
 
-    public void addTurnObserver(TurnObserver observer){
+    public void addTurnObserver(TurnObserver observer) {
         m_turnObservers.add(observer);
     }
 
@@ -57,13 +61,13 @@ public abstract class PlayerModel {
     }
 
     public boolean isAlive() {
-        if(m_lives > 0){
+        if (m_lives > 0) {
             return true;
         }
         return false;
     }
 
-    public int getLives(){
+    public int getLives() {
         return m_lives;
     }
 
@@ -72,31 +76,34 @@ public abstract class PlayerModel {
         return m_lives;
     }
 
-    public void revive(){
+    public void revive() {
 
     }
 
-    public Position getPosition(){
+    public Position getPosition() {
         return m_position;
     }
 
-    public void setPosition(Position newPosition){
+    public void setPosition(Position newPosition) {
         m_position = newPosition;
     }
 
-    public int getMoveCount(){
+    public int getMoveCount() {
         return m_moveCount;
     }
-    public void incrementMove(){
+
+    public void incrementMove() {
         m_moveCount++;
     }
+
     abstract public int getMaxSteps();
 
-    public int getX(){
+    public int getX() {
         return m_position.getX();
 
     }
-    public int getY(){
+
+    public int getY() {
         return m_position.getY();
     }
 }
