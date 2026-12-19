@@ -104,6 +104,25 @@ public abstract class PlayerModel {
 
     abstract public int getMaxSteps();
 
+    /**
+     * Indique si ce pion peut aller sur la case occupee par other.
+     * Double dispatch : chaque sous-classe demande a other s'il peut etre atteint par elle.
+     */
+    public abstract boolean canMoveOnto(PlayerModel other);
+
+    // par defaut, personne ne peut venir sur la case d'un pion
+    public boolean canBeReachedByPacman() {
+        return false;
+    }
+
+    public boolean canBeReachedByGhost() {
+        return false;
+    }
+
+    // appele par Game quand le tour de ce joueur se termine (rien a faire par defaut)
+    public void endTurn() {
+    }
+
     public int getX() {
         return m_position.getX();
 

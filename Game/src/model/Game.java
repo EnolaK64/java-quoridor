@@ -1,9 +1,9 @@
 package model;
 
 
-import src.model.GhostPlayer;
-import src.model.PacmanPlayer;
-import src.model.PawnPlayer;
+import model.GhostPlayer;
+import model.PacmanPlayer;
+import model.PawnPlayer;
 
 import java.util.ArrayList;
 
@@ -58,7 +58,7 @@ public class Game {
         m_steps = getCurrentPlayer().getMaxSteps();
 
         notifyNewGame();
-        // apres notifyNewGame : la vue du plateau vient d'etre creee et abonnee aux joueurs
+        // apres notifyNewGame : la vue du plateau vient d'etre créée et abonnée aux joueurs
         getCurrentPlayer().notifyHumanTurn();
     }
 
@@ -151,6 +151,7 @@ public class Game {
     public void nextTurn() {
         // on passe au joueur suivant en sautant les joueurs morts ;
         // au plus un tour complet pour ne jamais boucler a l'infini
+        getCurrentPlayer().endTurn();
         int tries = 0;
         do {
             m_currentPlayerIndex = (m_currentPlayerIndex + 1) % m_players.size();
@@ -179,20 +180,6 @@ public class Game {
             return moveNormal(player, position, destination, side);
         }
         return movePacman(player, position, destination, side);
-        /*if(!m_board.canMove(position, side)) {
-            return false;
-        }
-
-        if(m_board.canMove(position, side)) {
-            m_board.movePawn(position, destination);
-        }
-
-        if(m_board.isOnSide(player, player.getGoalSide()){
-            m_gameEnded = true;
-            m_winner = player;
-            notifyGameEnded();
-        }
-        return true;*/
     }
 
     private boolean moveNormal(PlayerModel player, Position position, Position destination, Side side) {
@@ -214,6 +201,10 @@ public class Game {
     }
 
     private boolean movePacman(PlayerModel player, Position position, Position destination, Side side) {
+        // murs, et case occupee par un pion que ce joueur n'a pas le droit d'atteindre
+        if (!m_board.canMove(position, side)) {
+            return false;
+        }
         PlayerModel otherPawn = m_board.getPawnAt(destination);
         if (player instanceof PacmanPlayer pacman) {
             if (otherPawn != null) {
@@ -226,11 +217,15 @@ public class Game {
             if (m_board.hasGum(destination)) {
                 m_board.removeGum(destination);
                 pacman.eatGum();
-                m_steps = GUM_STEPS;
                 if (m_board.getRemainingGums() == 0) {
                     endGame(pacman);
                     return true;
                 }
+                // pac-man s'arrete sur la pac-gomme et repart de cette case
+                // avec exactement GUM_STEPS cases bonus : ce pas-ci n'est pas decompte
+                m_steps = GUM_STEPS;
+                getCurrentPlayer().notifyHumanTurn();
+                return true;
             }
         } else {
             if (m_board.hasGum(destination)) {
@@ -251,6 +246,16 @@ public class Game {
                 return true;
             }
             m_board.movePawn(position, destination);
+        }
+        // le pion a fait un pas : s'il lui en reste, il rejoue,
+        // sinon on passe au joueur suivant
+        m_steps--;
+        if (m_steps > 0) {
+            // meme joueur : on previent la vue pour qu'elle redessine le plateau
+            // et recalcule les cases accessibles depuis la nouvelle position
+            getCurrentPlayer().notifyHumanTurn();
+        } else {
+            nextTurn(); // nextTurn previent deja la vue
         }
         return false;
     }

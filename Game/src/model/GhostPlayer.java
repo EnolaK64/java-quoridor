@@ -1,4 +1,4 @@
-package src.model;
+package model;
 
 import model.PlayerModel;
 import model.Side;
@@ -10,5 +10,16 @@ public class GhostPlayer extends PlayerModel {
     @Override
     public int getMaxSteps() {
         return 1;
+    }
+
+    @Override
+    public boolean canMoveOnto(PlayerModel other) {
+        return other.canBeReachedByGhost();
+    }
+
+    // Pacman peut manger un fantome
+    @Override
+    public boolean canBeReachedByPacman() {
+        return true;
     }
 }

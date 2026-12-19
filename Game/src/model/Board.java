@@ -111,7 +111,7 @@ public class Board {
 
             case WEST:
                 destPosition = new Position(position.getX() - 1, position.getY());
-                pos1ToCheck = new Position(position.getX() - 1, position.getY() - 1);
+                pos1ToCheck = new Position(position.getX() - 1, position.getY());
                 pos2ToCheck = new Position(position.getX() - 1, position.getY() - 1);
                 orientationToCheck = Orientation.VERTICAL;
                 break;
@@ -123,7 +123,11 @@ public class Board {
             return false;
         }
 
-        if (hasPawn(destPosition)) { // case d'arrivee deja occupee
+        // case d'arrivee occupee : c'est le pion qui se deplace qui decide s'il peut y aller
+        // (Pacman peut manger un fantome, un fantome peut attraper Pacman)
+        PlayerModel mover = getPawnAt(position);
+        PlayerModel target = getPawnAt(destPosition);
+        if (target != null && (mover == null || !mover.canMoveOnto(target))) {
             return false;
         }
 
