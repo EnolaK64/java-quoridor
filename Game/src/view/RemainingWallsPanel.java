@@ -58,7 +58,8 @@ public class RemainingWallsPanel extends JPanel {
         m_playersList.repaint();
     }
 
-    private static String sideName(Side side) {
+    // visible dans le package : GameEndPanel réutilise les memes noms
+    static String sideName(Side side) {
         return switch (side) {
             case NORTH -> "Nord";
             case SOUTH -> "Sud";

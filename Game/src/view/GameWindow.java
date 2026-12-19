@@ -14,6 +14,7 @@ public class GameWindow extends JFrame implements GameObserver {
     CardLayout m_cardLayout = new CardLayout();
     JPanel m_rootContainer = new JPanel();
     GameBoardPanel m_boardPanel;
+    GameEndPanel m_endPanel;
     Game m_gameModel;
     GameController m_controller;
 
@@ -45,7 +46,19 @@ public class GameWindow extends JFrame implements GameObserver {
 
     @Override
     public void updateGameEnded(PlayerModel winner) {
+        if (m_endPanel != null) {
+            m_rootContainer.remove(m_endPanel);   // on retire l'ancien ecran de fin
+        }
+        m_endPanel = new GameEndPanel(winner);
+        m_rootContainer.add(m_endPanel, "VIEW_END");
+        m_cardLayout.show(m_rootContainer, "VIEW_END");
 
+        // on dimensionne donc la fenetre sur l'écran de fin seul, bordures de la fenêtre comprises
+        Dimension endSize = m_endPanel.getPreferredSize();
+        Insets frameInsets = getInsets();
+        setSize(endSize.width + frameInsets.left + frameInsets.right,
+                endSize.height + frameInsets.top + frameInsets.bottom);
+        setLocationRelativeTo(null); //Centrage de la fenetre
     }
 
     @Override

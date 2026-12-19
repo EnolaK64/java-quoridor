@@ -10,6 +10,7 @@ public abstract class PlayerModel {
     private Side m_startingSide;
     private int m_lives;
     private int m_moveCount;
+    private int m_placedWalls;
     private ArrayList<TurnObserver> m_turnObservers = new ArrayList<>();
     private String m_swingcolor;
     private Position m_position;
@@ -26,6 +27,11 @@ public abstract class PlayerModel {
 
     public void decreaseRemainingWalls() {
         m_remainingWalls--;
+        m_placedWalls++;
+    }
+
+    public int getPlacedWalls() {
+        return m_placedWalls;
     }
 
     public Side getStartingSide() {
