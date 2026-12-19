@@ -26,6 +26,10 @@ public class GameEndPanel extends JPanel {
         JLabel wallsLabel = new JLabel("Murs placés : " + winner.getPlacedWalls());
         wallsLabel.setFont(wallsLabel.getFont().deriveFont(16f));
 
+        // nouvelle partie avec la meme configuration (mode, taille, nombre de joueurs)
+        JButton restart = new JButton("Rejouer");
+        restart.addActionListener(actionEvent -> controller.restartGame());
+
         JButton backToMenu = new JButton("Retour au menu");
         backToMenu.addActionListener(actionEvent -> controller.backToMenu());
 
@@ -51,9 +55,14 @@ public class GameEndPanel extends JPanel {
         c.gridy = 3;
         content.add(wallsLabel, c);
 
+        // les deux boutons cote a cote
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        buttons.add(restart);
+        buttons.add(backToMenu);
+
         c.gridy = 4;
         c.insets = new Insets(25, 8, 0, 8);
-        content.add(backToMenu, c);
+        content.add(buttons, c);
 
         // Le contenu est centré dans le panneau
         setLayout(new GridBagLayout());
