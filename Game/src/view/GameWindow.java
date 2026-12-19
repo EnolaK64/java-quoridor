@@ -49,7 +49,7 @@ public class GameWindow extends JFrame implements GameObserver {
         if (m_endPanel != null) {
             m_rootContainer.remove(m_endPanel);   // on retire l'ancien ecran de fin
         }
-        m_endPanel = new GameEndPanel(m_controller, winner);
+        m_endPanel = new GameEndPanel(m_controller, m_gameModel, winner);
         m_rootContainer.add(m_endPanel, "VIEW_END");
         m_cardLayout.show(m_rootContainer, "VIEW_END");
 

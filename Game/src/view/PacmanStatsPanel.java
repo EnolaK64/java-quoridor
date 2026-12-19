@@ -21,6 +21,12 @@ public class PacmanStatsPanel extends GameStatsPanel {
         int gumsEaten = pacman.getGumsEaten();
         int totalGums = gumsEaten + m_gameModel.getBoard().getRemainingGums();
 
+        // le panneau est rafraichi a chaque pas (updateHumanTurn)
+        PlayerModel current = m_gameModel.getCurrentPlayer();
+        String currentName = (current == pacman) ? "Pac-Man" : "Fantôme " + sideName(current.getStartingSide());
+        addHeader("Au tour de");
+        addLine(currentName, GameBoardPanel.pawnColor(current.getStartingSide()));
+
         addHeader("Pac-Man");
         addLine("Vies : " + pacman.getLives(), GameBoardPanel.pawnColor(pacman.getStartingSide()));
         addLine("Pac-gommes : " + gumsEaten + " / " + totalGums);

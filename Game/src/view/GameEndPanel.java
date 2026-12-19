@@ -1,6 +1,8 @@
 package view;
 
 import controller.GameController;
+import model.Game;
+import model.GameMode;
 import model.PlayerModel;
 
 import javax.swing.*;
@@ -12,11 +14,20 @@ import java.awt.*;
  */
 public class GameEndPanel extends JPanel {
 
-    public GameEndPanel(GameController controller, PlayerModel winner) {
+    public GameEndPanel(GameController controller, Game gameModel, PlayerModel winner) {
         JLabel title = new JLabel("Partie terminée !");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 28f)); // Changer la taille de la police
 
-        JLabel winnerLabel = new JLabel("Gagnant : " + GameStatsPanel.sideName(winner.getStartingSide()));
+        // mode classique : le côté du gagnant ;
+        // mode Pac-Man : Pac-Man ou les fantômes
+        PlayerModel pacman = gameModel.getPacman();
+        String winnerName;
+        if (gameModel.getGameMode() == GameMode.PACMAN) {
+            winnerName = (winner == pacman) ? "Pac-Man" : "Les fantômes";
+        } else {
+            winnerName = GameStatsPanel.sideName(winner.getStartingSide());
+        }
+        JLabel winnerLabel = new JLabel("Gagnant : " + winnerName);
         winnerLabel.setFont(winnerLabel.getFont().deriveFont(Font.BOLD, 20f));
         winnerLabel.setForeground(GameBoardPanel.pawnColor(winner.getStartingSide()));
 

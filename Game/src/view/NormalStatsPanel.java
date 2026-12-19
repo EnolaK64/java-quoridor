@@ -5,8 +5,8 @@ import model.PlayerModel;
 import model.Side;
 
 /**
- * Statistiques du mode classique : joueur dont c'est le tour
- * et nombre de murs restants pour chaque pion.
+ * Statistiques du mode classique : joueur dont c'est le tour,
+ * nombre de murs restants et nombre de deplacements de chaque pion.
  */
 public class NormalStatsPanel extends GameStatsPanel {
 
@@ -25,6 +25,12 @@ public class NormalStatsPanel extends GameStatsPanel {
         for (PlayerModel player : m_gameModel.getPlayers()) {
             Side side = player.getStartingSide();
             addLine(sideName(side) + " : " + player.getRemainingWalls(), GameBoardPanel.pawnColor(side));
+        }
+
+        addHeader("Déplacements");
+        for (PlayerModel player : m_gameModel.getPlayers()) {
+            Side side = player.getStartingSide();
+            addLine(sideName(side) + " : " + player.getMoveCount(), GameBoardPanel.pawnColor(side));
         }
     }
 }
