@@ -311,7 +311,7 @@ public class Game {
     }
 
     public boolean canPlaceWall(Wall wall) {
-        return m_board.canPlaceWall(wall);
+        return getCurrentPlayer().getRemainingWalls() > 0 && m_board.canPlaceWall(wall);
     }
 
 }
