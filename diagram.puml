@@ -38,42 +38,65 @@ package view{
 package model{
 
     class Board{
-        -m_gums : int
+        -m_gums : Integer
         -m_gumsOnBoard : boolean[]
-        -m_boardSize : int
+        -m_boardSize : Integer
         +«create»(size : int)
         +movePawn(startPosition : Position, endPosition : Position)
-        +placeWall(position : Position, Orientation orientation)
-        +getBoardWidth() : int
-        +getBoardHeight() : int
+
+        +getBoardWidth() : Integer
+        +getBoardHeight() : Integer
         +canMove(position : Position, side : Side): boolean
         +canReach(startingPos : Position, destPos : Position) : boolean
         +hasWall(position : Position, orientation : Orientation): boolean
-        +getRemainingGums() : int
+        +getRemainingGums() : Integer
         +getOppositeSide(side : Side) : Side
-        +isOnSide(pawn : PawnModel, side : Side) : boolean
-        +posToIndex(pos : Position) : int
+        +isOnSide(player : PlayerModel, side : Side) : boolean
+        +posToIndex(pos : Position) : Integer
         +posInsideBoard(pos : Position) : boolean
         +hasPawn(Position position) : boolean
+        +addPawn(player : PlayerModel, initialPos : Position)
+
+        +placeWall(action : ActionWall)
+        +getPawn(position : Position)) : PlayerModel
+        +removePawn(player : PlayerModel)
+        +hasGum(position : Position) : boolean
+        +removeGum(position : Position))
+        +placeGum(position : Position)
     }
 
     class Game{
         -m_gameEnded : boolean
-        -m_round : int
+        -m_round : Integer
+
+        -m_currentPlayerIndex : Integer
+        -m_steps : Integer
+        -{static} {final} CARD_HEIGHT : Integer = 9
+        +addObserver(observer : GameObserver)
         +incrementRound(amount : int)
-        +isGameEnded() : boolean
-        +restartGame()
-        +setupNewGame(gameConfig : GameConfig)
+        -notifyNewGame()
+        -notifyGameEnded(winner :PlayerModel)
+        +setupNewGame(config : GameConfig)
+        -setupNormal(numberPlayers : Integer)
+        -setupPacman()
+        -startPosition(side : Side) :Position
+        +addPlayer(player :PlayerModel, position : Position)
         +getPlayers() :PlayerModel[]
         +getBoard() : Board
         +getCurrentPlayer() :PlayerModel
+        +isGameEnded() : boolean
+        +restartGame()
+        +findSide()
+        +nextTurn()
+        +moveTo(destination : Position)
+        -moveNormal(player : PlayerModel, startingPos : Position, destination : Position, side : Side)
+        -movePawn(player : PlayerModel, startingPos : Position, destination : Position, side : Side)
         +getWinner() :PlayerModel
-        +moveTo(action : ActionPawn)
         +placeWall(action : ActionWall)
         +setWallPlacingStrategy(strategy : WallPlacingStrategy)
-        +addObserver()
-        -notifyNewGame()
-        -notifyGameEnded(winner :PlayerModel)
+        +endGame(winner :PlayerModel)
+        +resetRound()
+
     }
 
     interface GameObserver{
@@ -85,9 +108,9 @@ package model{
         -m_gameMode
         -m_boardSize
         -m_numberPlayer
-        +«create»(gameMode : GameMode, boardSize : SizeBoard, numberPlayer : int)
-        +getBoardSize() : int
-        +getNumberPlayer() : int
+        +«create»(gameMode : GameMode, boardSize : SizeBoard, numberPlayer : Integer)
+        +getBoardSize() : Integer
+        +getNumberPlayer() : Integer
         +getGameMode() : GameMode
         +setPlacingStrategy(placingStrategy : WallPlacingStrategy)
 
@@ -134,11 +157,11 @@ package model{
 '    }
 
     class Position{
-        -m_posX : int
-        -m_posY : int
-        +«create»(x : int, y : int)
-        +getX(): int
-        +getY(): int
+        -m_posX : Integer
+        -m_posY : Integer
+        +«create»(x : Integer, y : Integer)
+        +getX(): Integer
+        +getY(): Integer
     }
 
     interface TurnObserver{
@@ -163,14 +186,14 @@ package model{
 '   }
 
     abstract class PlayerModel {
-        -m_remainingWalls : int
+        -m_remainingWalls : Integer
         -m_swingColor : Color
         «create»()
         «create»(numberWall : int)
         +getPosition() : Position
-        +getMaxSteps() : int
+        +getMaxSteps() : Integer
 
-        +getRemainingWalls() : int
+        +getRemainingWalls() : Integer
         +playTurn(board : Board)
         #notifyHumanTurn()
         +getStartingSide() : Side

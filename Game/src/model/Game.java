@@ -52,9 +52,11 @@ public class Game {
         m_winner = null;
         m_currentPlayerIndex = 0;
         m_round = 0;
+
         if (m_gameMode == GameMode.NORMAL) {
             setupNormal(config.getNumberPlayer(), config.getNumberWalls());
         } else {
+            setWallPlacingStrategy(config.getPlacingStrategy());
             setupPacman();
         }
 
@@ -88,14 +90,14 @@ public class Game {
         addPlayer(new GhostPlayer(Side.EAST));
         addPlayer(new GhostPlayer(Side.NORTH));
         addPlayer(new GhostPlayer(Side.SOUTH));
-        m_board.placeGum(new Position(middle, 1));
-        m_board.placeGum(new Position(middle, size - 2));
-        m_board.placeGum(new Position(1, middle));
-        m_board.placeGum(new Position(size - 2, middle));
+        m_board.placeGum(new Position(1, 1));
+        m_board.placeGum(new Position(size - 2, size - 2));
+        m_board.placeGum(new Position(1, size - 2));
+        m_board.placeGum(new Position(size - 2 , 1));
 
         if (m_strategy != null) {
-            for (ActionWall wall : m_strategy.getWallsToPlace()) {
-                m_board.placeWall(wall.getPosition(), wall.getOrientation());
+            for (Wall wall : m_strategy.getWallsToPlace()) {
+                m_board.placeWall(wall);
             }
         }
     }
@@ -291,7 +293,7 @@ public class Game {
             return false;
         }
         player.decreaseRemainingWalls();
-        boolean wallPlaced = m_board.placeWall(wall.getPosition(), wall.getOrientation());
+        boolean wallPlaced = m_board.placeWall(wall);
         nextTurn();
         return wallPlaced;
     }

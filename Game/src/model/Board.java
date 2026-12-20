@@ -27,8 +27,7 @@ public class Board {
      *
      * @return true si le mur a ete pose, false sinon
      */
-    public boolean placeWall(Position position, Orientation orientation) {
-        Wall wall = new Wall(position, orientation);
+    public boolean placeWall(Wall wall) {
         if (!canPlaceWall(wall)) {
             return false;
         }
