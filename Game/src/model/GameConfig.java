@@ -10,10 +10,7 @@ public class GameConfig {
     
     public GameConfig(GameMode gameMode,  SizeBoard size, int numberPlayer, int numberWalls, WallPlacingStrategy placingStrategy){
         m_gameMode = gameMode;
-        switch (size){
-            case SMALL -> m_boardSize = 9;
-            case BIG -> m_boardSize = 11;
-        }
+        m_boardSize = size.getSize();
         
         m_numberPlayer = numberPlayer;
         m_numberWalls = numberWalls;

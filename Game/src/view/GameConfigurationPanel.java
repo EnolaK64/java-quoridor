@@ -17,6 +17,9 @@ public class GameConfigurationPanel extends JPanel {
     private static final Integer[] WALLS_CHOICES = {8, 10, 12};
     private final JComboBox<Integer> m_wallsList = new JComboBox<>(WALLS_CHOICES);
     private int m_chosenWalls = 10; // dernier choix du joueur, retrouve quand le selecteur se reactive
+    // placement des 6 murs du mode Pac-Man (le placement manuel n'est pas propose : pas fait)
+    private final JComboBox<WallPlacingStrategyEnum> m_wallPlacingList = new JComboBox<>(
+            new WallPlacingStrategyEnum[]{WallPlacingStrategyEnum.FIXED_PLACING, WallPlacingStrategyEnum.RANDOM_PLACING});
 
     public GameConfigurationPanel(GameController controller) {
 
@@ -66,10 +69,11 @@ public class GameConfigurationPanel extends JPanel {
         addRow(form, c, 1, "Taille du plateau :", sizeBoardList);
         addRow(form, c, 2, "Nombre de joueurs :", playersPanel);
         addRow(form, c, 3, "Murs par joueur :", m_wallsList);
+        addRow(form, c, 4, "Placement des murs :", m_wallPlacingList);
 
         // Bouton de validation centré sous le formulaire
         c.gridx = 0;
-        c.gridy = 4;
+        c.gridy = 5;
         c.gridwidth = 2;
         c.fill = GridBagConstraints.NONE;
         c.anchor = GridBagConstraints.CENTER;
@@ -89,21 +93,30 @@ public class GameConfigurationPanel extends JPanel {
             SizeBoard actualBoardSize = (SizeBoard)  sizeBoardList.getSelectedItem();
             int actualNumberWalls = (Integer) m_wallsList.getSelectedItem();
 
-            // TODO : la stratégie de placement des murs sera décidée directement dans le code
-            GameConfig config = new GameConfig(actualGamemode, actualBoardSize, m_numberPlayers, actualNumberWalls, new FixedWallPlacing());
+            WallPlacingStrategy placingStrategy;
+            if (m_wallPlacingList.getSelectedItem() == WallPlacingStrategyEnum.RANDOM_PLACING) {
+                placingStrategy = new RandomWallPlacing(actualBoardSize.getSize());
+            } else {
+                placingStrategy = new FixedWallPlacing();
+            }
+
+            GameConfig config = new GameConfig(actualGamemode, actualBoardSize, m_numberPlayers, actualNumberWalls, placingStrategy);
             controller.startNewGame(config);
         });
     }
 
     /**
      * Desactive les champs qui ne servent a rien dans la configuration choisie :
-     * - mode Pac-Man : ni nombre de joueurs, ni nombre de murs (les murs sont fixes) ;
+     * - mode Pac-Man : ni nombre de joueurs, ni nombre de murs par joueur ;
+     * - mode classique : pas de placement des murs (ils sont poses par les joueurs) ;
      * - mode classique a 4 joueurs : pas de choix des murs (5 chacun, regle officielle).
      */
     private void updateEnabledFields() {
         boolean normalMode = m_gamemodeList.getSelectedItem() == GameMode.NORMAL;
         m_twoPlayers.setEnabled(normalMode);
         m_fourPlayers.setEnabled(normalMode);
+        m_wallPlacingList.setEnabled(!normalMode);
+        m_wallPlacingList.setToolTipText(normalMode ? "Les murs sont posés par les joueurs en mode classique" : null);
 
         // selecteur des murs : grise avec la valeur imposee, ou actif avec les choix 8 / 10 / 12
         if (!normalMode) {

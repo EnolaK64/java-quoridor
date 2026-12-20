@@ -168,6 +168,7 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
         add(m_statsPanel, BorderLayout.EAST);
 
         refreshPawns();
+        refreshWalls(); // murs deja poses par le modele (murs fixes du mode Pac-Man)
         refreshReachableCells();
 
         // la vue est prévenue à chaque fois que c'est le tour d'un joueur
@@ -239,6 +240,23 @@ public class GameBoardPanel extends JPanel implements TurnObserver {
                 CellButton cell = m_cells[y * m_boardSize + x];
                 cell.setPawnColor(color);
                 cell.setGum(board.hasGum(position)); // les pac-gommes mangees disparaissent
+            }
+        }
+    }
+
+    /**
+     * Relit les murs poses dans le modele et les dessine.
+     * La vue ne fait que consulter le modele.
+     */
+    public void refreshWalls() {
+        Orientation[] orientations = {Orientation.HORIZONTAL, Orientation.VERTICAL};
+        for (int y = 0; y < m_boardSize - 1; y++) {
+            for (int x = 0; x < m_boardSize - 1; x++) {
+                for (Orientation orientation : orientations) {
+                    if (m_gameModel.hasWall(new Wall(new Position(x, y), orientation))) {
+                        paintWall(x, y, orientation, Color.RED);
+                    }
+                }
             }
         }
     }
