@@ -10,7 +10,7 @@ Ce rapport présente les choix de conception faits depuis le 1er rendu et expliq
 | --- | --- |
 | C1 – Taille du plateau (9×9 ou 11×11) | 2 |
 | C2 – Nombre de murs (8, 10 ou 12 par joueur) | 2 |
-| C3 – Placement des murs (pas de mur sur un autre mur) | 2 |
+| C3 – Placement des murs (pas de mur sur un autre mur, pas de mur qui enferme un joueur) | 3 |
 | C4 – Déplacement des pions (les murs bloquent) | 2 |
 | C5 – Détection de la fin de partie | fait |
 | C6 – Recommencer une partie sans relancer l'application | 2 |
@@ -22,7 +22,8 @@ Ce rapport présente les choix de conception faits depuis le 1er rendu et expliq
 | F5 – Manger Pac-Man (vie perdue, plateau réinitialisé sauf les pac-gommes) | 2 |
 | F6 – Conditions de victoire (pac-gommes / vies) | 2 |
 | G1 – Écran de configuration | fait (sans l'option « contre l'ordinateur ») |
-| G3 / G4 – Écran principal et écran de fin | fait |
+| G3 – Écran principal | fait |
+| G4 – Écran de fin (gagnant, scores de Pac-Man et des fantômes, rejouer) | fait |
 
 Le détail de ce qui n'est pas fait est donné en partie 5.
 
@@ -50,7 +51,7 @@ Conséquence sur le point 3 du 1er rendu (« dénormalisation ») : le compteur 
 
 Le contrôleur transmet directement au modèle ce que l'utilisateur a choisi : la case d'arrivée (`GameController.movePawn(Position)`) ou le mur (`GameController.placeWall(Wall)`). C'est `Game` qui vérifie que le coup est légal. Les classes `Action` n'apportaient qu'une couche d'emballage supplémentaire.
 
-`ActionWall` a aussi été supprimée : elle contenait exactement les mêmes informations que `Wall` (une position et une orientation). La stratégie de placement des murs renvoie donc directement des `Wall` (voir 3.5).
+`ActionWall` a aussi été supprimée : elle contenait exactement les mêmes informations que `Wall` (une position et une orientation). La stratégie de placement des murs renvoie donc directement des `Wall` (voir 3.6).
 
 ### 2.4 Abandon du joueur ordinateur (partie E)
 
@@ -65,7 +66,7 @@ Le patron Strategy prévu au 1er rendu resterait la bonne approche pour l'ajoute
   - `GameBoardPanel` : le plateau (cases et murs) ;
   - `CellButton` : une case, qui dessine le pion et la pac-gomme ;
   - `GameStatsPanel` et ses deux sous-classes `NormalStatsPanel` / `PacmanStatsPanel` : le panneau d'informations à côté du plateau, différent selon le mode ;
-  - `GameEndPanel` : l'écran de fin (gagnant, déplacements, murs posés, boutons « Rejouer » et « Retour au menu ») ;
+  - `GameEndPanel` : l'écran de fin, avec le gagnant et les boutons « Rejouer » et « Retour au menu ». En mode classique, il affiche les déplacements et les murs posés par le gagnant. En mode Pac-Man, il affiche le score de Pac-Man (pac-gommes mangées, `PacmanPlayer.getGumsEaten()`) et celui des fantômes (nombre de fois où ils ont mangé Pac-Man, `PacmanPlayer.getTimesCaught()`). Ces scores ne changent pas les conditions de victoire : comme dans les règles, ils indiquent seulement comment s'est passée la partie ;
   - `GameConfigurationPanel` : l'écran de configuration.
 - **`GameObserver` a une notification de plus**, `updateBackToMenu()`, pour revenir à l'écran de configuration.
 - `TurnObserver.updateEndTurn` a été retirée : `updateHumanTurn` suffit pour que la vue se mette à jour à chaque coup.
@@ -78,10 +79,10 @@ Le patron Strategy prévu au 1er rendu resterait la bonne approche pour l'ajoute
 
 | Patron | Où dans le code | Section |
 | --- | --- | --- |
-| **MVC** | packages `model`, `view`, `controller` | 3.8 |
-| **Observer** | `GameObserver` (observé par `GameWindow`), `TurnObserver` (observé par `GameBoardPanel`) | 3.8 |
-| **Strategy** | `WallPlacingStrategy`, avec `FixedWallPlacing` et `RandomWallPlacing` | 3.5 |
-| **Méthode patron** (*Template Method*) | `GameStatsPanel.refresh()` → `fillContent()`, redéfinie par `NormalStatsPanel` et `PacmanStatsPanel` | 3.4 |
+| **MVC** | packages `model`, `view`, `controller` | 3.9 |
+| **Observer** | `GameObserver` (observé par `GameWindow`), `TurnObserver` (observé par `GameBoardPanel`) | 3.9 |
+| **Strategy** | `WallPlacingStrategy`, avec `FixedWallPlacing` et `RandomWallPlacing` | 3.6 |
+| **Méthode patron** (*Template Method*) | `GameStatsPanel.refresh()` → `fillContent()`, redéfinie par `NormalStatsPanel` et `PacmanStatsPanel` | 3.5 |
 | **Double dispatch** (technique de polymorphisme, à la base du patron Visiteur.) *Non abordé en cours* | `canMoveOnto` / `canBeReachedBy…`, `moveOnto` / `reachedBy…` dans `PlayerModel` et ses sous-classes | 3.1 |
 
 Deux patrons annoncés au 1er rendu ne sont plus utilisés : la fabrique de panneaux (`InterfacePanelFactory`, remplacée par un `CardLayout`, voir 2.5) et la stratégie de déplacement des joueurs ordinateur (`MovingStrategy`, partie E abandonnée, voir 2.4).
@@ -120,13 +121,22 @@ Quand un pion a plusieurs cases à faire (Pac-Man 2 cases, 3 après une pac-gomm
 - `Board.hasLineOfSight(from, to)` : les deux cases sont sur la même ligne ou la même colonne, et aucun mur ne les sépare. La vérification des murs entre deux cases voisines (`isBlockedByWall`) est partagée avec `canMove`.
 - `GhostPlayer.getStepsForTurn(game)` renvoie 2 si `game.seesPacman(this)`, sinon 1. `Game` appelle `getStepsForTurn` au début de chaque tour, pour tous les pions.
 
-### 3.4 Panneaux d'informations : méthode patron
+### 3.4 Murs qui enferment un joueur (C3 niveau 3)
+
+Comme dans la règle officielle, un mur est refusé s'il empêche un joueur d'atteindre son côté d'arrivée.
+
+- **`Board.canReach(start, goal)`** fait un parcours en largeur : à partir de la case du joueur, on avance de case voisine en case voisine tant qu'aucun mur ne bloque, jusqu'à trouver une case du côté d'arrivée. Elle réutilise `neighbour` et `isBlockedByWall`, déjà écrites pour la ligne de mire (3.3). Les pions ne bloquent pas le chemin, puisqu'ils se déplacent.
+- **`Game.canPlaceWall(wall)`** pose le mur pour essayer, vérifie `canReach` pour chaque joueur, puis le retire (`Board.removeWall`).
+- **`Game.placeWall`** appelle aussi `canPlaceWall` : la règle est garantie par le modèle, et pas seulement par la vue. Un mur refusé n'est pas décompté et le joueur rejoue.
+- **Rien n'a changé dans la vue** : le survol et le clic passaient déjà par `canPlaceWall`. Un mur qui enfermerait un joueur ne s'affiche simplement plus en gris au survol.
+
+### 3.5 Panneaux d'informations : méthode patron
 
 `GameStatsPanel` (abstraite) gère le cadre, le titre et la mise en forme des lignes. Sa méthode `refresh()` vide le panneau puis appelle `fillContent()`, abstraite, que chaque mode redéfinit :
 - `NormalStatsPanel` : joueur dont c'est le tour, murs restants, déplacements ;
 - `PacmanStatsPanel` : joueur dont c'est le tour, vies et pac-gommes mangées de Pac-Man, état de chaque fantôme.
 
-### 3.5 Placement des murs du mode Pac-Man : patron Strategy
+### 3.6 Placement des murs du mode Pac-Man : patron Strategy
 
 Le patron Strategy annoncé au 1er rendu est utilisé pour placer les 6 murs du mode Pac-Man. L'interface `WallPlacingStrategy` n'a qu'une méthode, `getWallsToPlace() : List<Wall>`, et `Game` ne connaît que cette interface : il pose les murs renvoyés, sans savoir comment ils ont été choisis.
 
@@ -137,14 +147,14 @@ Le patron Strategy annoncé au 1er rendu est utilisé pour placer les 6 murs du 
 
 `List` plutôt qu'un tableau dans l'interface : chaque stratégie choisit sa structure (`List.of(...)`, non modifiable, pour les murs fixes ; `ArrayList` remplie au fur et à mesure pour les murs aléatoires).
 
-### 3.6 Configuration de la partie
+### 3.7 Configuration de la partie
 
 - `GameConfig` regroupe tous les choix de l'écran de configuration (mode, taille du plateau, nombre de joueurs, nombre de murs, stratégie de placement des murs). `Game.setupNewGame(config)` construit la partie à partir de cet objet, et le garde pour « Rejouer ».
 - L'écran de configuration désactive les champs inutiles : le nombre de joueurs et de murs en mode Pac-Man, le nombre de murs à 4 joueurs, le placement des murs en mode classique.
 - L'énumération `SizeBoard` porte directement le nombre de cases de chaque taille (`SMALL(9)`, `BIG(11)`, `getSize()`). Cela évite un `switch` dans `GameConfig`, et la taille est connue dès l'écran de configuration (elle sert à `RandomWallPlacing`).
 - À 4 joueurs, chaque joueur a 5 murs, comme dans la règle officielle (`Game.FOUR_PLAYERS_WALLS`). Le choix 8 / 10 / 12 s'applique aux parties à 2 joueurs.
 
-### 3.7 Une seule instance de `Game`, réinitialisée à chaque partie
+### 3.8 Une seule instance de `Game`, réinitialisée à chaque partie
 
 `Game` est créé une seule fois, dans `Main`, pour toute la durée de l'application. Une nouvelle partie ne crée pas un nouvel objet `Game` : `setupNewGame(config)` remet le même objet à zéro (nouveau plateau, listes de joueurs vidées, compteurs remis à 0) puis place les pions selon la configuration.
 
@@ -156,7 +166,7 @@ Ce choix facilite le redémarrage d'une partie (C6) :
 
 La contrepartie est de bien remettre à zéro tout l'état dans `setupNewGame` : sans `m_players.clear()`, par exemple, les joueurs de la partie précédente s'ajouteraient à ceux de la nouvelle.
 
-### 3.8 Respect de MVC et patron Observer
+### 3.9 Respect de MVC et patron Observer
 
 - La vue ne modifie jamais le modèle : elle le lit pour s'afficher, et toutes les actions passent par `GameController`.
 - Le modèle ne connaît pas la vue : il prévient ses observateurs, qu'il ne connaît qu'à travers deux interfaces du package `model`.
@@ -183,9 +193,8 @@ Certains cas ne sont pas précisés par les règles. Voici nos choix :
 
 ## 5. Ce qui n'est pas fait
 
-Par manque de temps, nous avons préféré terminer et tester les règles de niveau 1 et 2 plutôt que de commencer les niveaux 3 :
+Par manque de temps, nous avons préféré terminer et tester les règles de niveau 1 et 2, puis seulement le niveau 3 de C3, plutôt que les autres niveaux 3 :
 
 - **Partie E** (joueur ordinateur) : abandonnée, voir 2.4.
-- **C3 niveau 3** (interdire un mur qui enferme un joueur) : non fait. Il faudrait, avant d'accepter un mur, vérifier par un parcours en largeur depuis chaque joueur qu'il peut encore atteindre son côté d'arrivée.
 - **C4 niveau 3** (saut par-dessus un pion) : non fait. Il faudrait que le modèle calcule la liste des cases accessibles au lieu de vérifier seulement les cases voisines.
-- **F1 niveau 3** (placement manuel des 6 murs) et **G2** (écran de placement des murs) : non faits, voir 3.5.
+- **F1 niveau 3** (placement manuel des 6 murs) et **G2** (écran de placement des murs) : non faits, voir 3.6.

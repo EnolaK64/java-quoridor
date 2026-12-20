@@ -1,6 +1,9 @@
 package model;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 
 
 public class Board {
@@ -33,6 +36,39 @@ public class Board {
         }
         m_walls.add(wall);
         return true;
+    }
+
+    // retire un mur pose (utilise pour annuler un mur d'essai, voir Game.canPlaceWall)
+    public void removeWall(Wall wall) {
+        m_walls.remove(wall);
+    }
+
+    /**
+     * Depuis la case start, peut-on encore atteindre le cote goal ?
+     * Parcours en largeur : on avance de case voisine en case voisine tant qu'aucun mur ne bloque.
+     * Les pions ne bloquent pas le chemin : ils se deplacent.
+     */
+    public boolean canReach(Position start, Side goal) {
+        Side[] directions = {Side.NORTH, Side.SOUTH, Side.EAST, Side.WEST};
+        List<Position> visited = new ArrayList<>();
+        Deque<Position> toVisit = new ArrayDeque<>();
+        visited.add(start);
+        toVisit.add(start);
+
+        while (!toVisit.isEmpty()) {
+            Position current = toVisit.poll();
+            if (isPositionOnSide(current, goal)) {
+                return true;
+            }
+            for (Side direction : directions) {
+                Position next = neighbour(current, direction);
+                if (posInsideBoard(next) && !visited.contains(next) && !isBlockedByWall(current, direction)) {
+                    visited.add(next);
+                    toVisit.add(next);
+                }
+            }
+        }
+        return false; // toutes les cases accessibles ont ete vues, aucune n'est sur le cote d'arrivee
     }
 
 
@@ -188,12 +224,17 @@ public class Board {
     }
 
     public boolean isOnSide(PlayerModel pawn, Side side) {
+        return isPositionOnSide(pawn.getPosition(), side);
+    }
+
+    // la case est-elle sur le cote donne du plateau ?
+    private boolean isPositionOnSide(Position position, Side side) {
         return switch (side) {
-            case Side.NORTH -> pawn.getY() == 0;
-            case Side.SOUTH -> pawn.getY() == getBoardHeight() - 1;
-            case Side.WEST -> pawn.getX() == 0;
-            case Side.EAST -> pawn.getX() == getBoardWidth() - 1;
-            case Side.MIDDLE -> pawn.getX() == m_boardSize / 2 && pawn.getY() == m_boardSize / 2;
+            case Side.NORTH -> position.getY() == 0;
+            case Side.SOUTH -> position.getY() == getBoardHeight() - 1;
+            case Side.WEST -> position.getX() == 0;
+            case Side.EAST -> position.getX() == getBoardWidth() - 1;
+            case Side.MIDDLE -> position.getX() == m_boardSize / 2 && position.getY() == m_boardSize / 2;
         };
     }
 

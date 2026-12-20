@@ -178,15 +178,18 @@ package model{
         +movePawn(start : Position, end : Position)
         +canMove(position : Position, side : Side) : Boolean
         +hasLineOfSight(from : Position, to : Position) : Boolean
+        +canReach(start : Position, goal : Side) : Boolean
         +hasWall(position : Position, orientation : Orientation) : Boolean
         +canPlaceWall(wall : Wall) : Boolean
         +placeWall(wall : Wall) : Boolean
+        +removeWall(wall : Wall)
         +placeGum(position : Position)
         +hasGum(position : Position) : Boolean
         +removeGum(position : Position)
         +getRemainingGums() : Integer
         -neighbour(position : Position, side : Side) : Position
         -isBlockedByWall(position : Position, side : Side) : Boolean
+        -isPositionOnSide(position : Position, side : Side) : Boolean
     }
 
     abstract class PlayerModel <<abstract>>{
@@ -233,11 +236,13 @@ package model{
     }
 
     class PacmanPlayer extends PlayerModel{
+        -{static} PACMAN_LIVES : Integer = 3
         ~m_gumEaten : Integer
         -m_powered : Boolean
         + <<create>> PacmanPlayer(startingSide : Side)
         +getMaxSteps() : Integer
         +getGumsEaten() : Integer
+        +getTimesCaught() : Integer
         +eatGum()
         +endTurn()
         +canMoveOnto(other : PlayerModel) : Boolean
