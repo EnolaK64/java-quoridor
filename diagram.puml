@@ -3,236 +3,336 @@ skinparam style strictuml
 skinparam classAttributeIconSize 0
 skinparam classFontStyle Bold
 hide enum methods
+hide empty members
 
 class Main{
-    +main(args : String[])
+    +{static} main(args : String[])
+}
+
+package controller{
+    class GameController{
+        +«create»(game : Game)
+        +startGame(config : GameConfig)
+        +startNewGame(config : GameConfig)
+        +restartGame()
+        +backToMenu()
+        +movePawn(destination : Position)
+        +placeWall(wall : Wall)
+    }
 }
 
 package view{
 
-    class GameWindow implements .model.GameObserver{
-            +«create»(controller : GameController)
-            +updateNewGame()
-            +updateGameEnded(winner :PlayerModel)
-        }
+    class GameWindow extends .javax.swing.JFrame implements .model.GameObserver{
+        -m_cardLayout : CardLayout
+        -m_rootContainer : JPanel
+        +«create»(controller : GameController, gameModel : Game)
+        +updateNewGame()
+        +updateGameEnded(winner : PlayerModel)
+        +updateBackToMenu()
+    }
 
-       class GameConfiguratorPanel{
-           -m_startGameBtn : JButton
-           ' d'autres elements de l'interface
-       }
+    class GameConfigurationPanel extends .javax.swing.JPanel{
+        -{static} WALLS_CHOICES : Integer[] = {8, 10, 12}
+        -m_numberPlayers : int
+        -m_chosenWalls : int
+        -m_gamemodeList : JComboBox<GameMode>
+        -m_twoPlayers : JRadioButton
+        -m_fourPlayers : JRadioButton
+        -m_wallsList : JComboBox<Integer>
+        +«create»(controller : GameController)
+        -updateEnabledFields()
+        -showFixedWalls(walls : int, reason : String)
+        -showWallsChoices()
+        -addRow(panel : JPanel, gbc : GridBagConstraints, row : int, label : String, field : JComponent)
+    }
 
-        class GameBoardPanel  implements .model.TurnObserver, .model.GameObserver{
-            -m_walls[6]
-            -m_board : JButton[]
-            -m_placeWallBtn : JButton
-            -m_movePawnBtn : JButton
-            «create»(controller : GameController)
-            +updateHumanTurn(player :PlayerModel)
-'            +updateEndTurn(action : Action)
-            +updateGameEnded()
-            +updateNewGame()
-            +addNewWallToPlace(wall : ActionWall)
-        }
+    class GameBoardPanel extends .javax.swing.JPanel implements .model.TurnObserver{
+        -{static} CELL_SIZE : int
+        -{static} WALL_THICKNESS : int
+        -{static} CELL_COLOR : Color
+        -{static} REACHABLE_CELL_COLOR : Color
+        -m_size : int
+        -m_boardSize : int
+        -m_horizontalWalls : JButton[]
+        -m_verticalWalls : JButton[]
+        -m_reachableCells : boolean[]
+        +«create»(controller : GameController, gameModel : Game)
+        +refreshReachableCells()
+        +refreshPawns()
+        +paintWall(x : int, y : int, orientation : Orientation, color : Color)
+        +placeWall(x : int, y : int, orientation : Orientation, color : Color)
+        +updateHumanTurn(player : PlayerModel)
+        ~{static} pawnColor(side : Side) : Color
+        -{static} neighbour(position : Position, side : Side) : Position
+        -onCellClicked(x : int, y : int)
+    }
+
+    class CellButton extends .javax.swing.JButton{
+        -{static} GUM_COLOR : Color
+        -m_pawnColor : Color
+        -m_hasGum : boolean
+        +«create»()
+        ~setPawnColor(color : Color)
+        ~setGum(hasGum : boolean)
+        #paintComponent(g : Graphics)
+        -paintDisc(g : Graphics, color : Color, ratio : double)
+    }
+
+    abstract class GameStatsPanel extends .javax.swing.JPanel{
+        -{static} PANEL_WIDTH : int
+        -{static} LINE_FONT_SIZE : float
+        -m_content : JPanel
+        #«create»(gameModel : Game, title : String)
+        +refresh()
+        #{abstract} fillContent()
+        #addHeader(text : String)
+        #addLine(text : String, color : Color)
+        #addLine(text : String)
+        -addLabel(label : JLabel)
+        ~{static} sideName(side : Side) : String
+    }
+
+    class NormalStatsPanel extends GameStatsPanel{
+        +«create»(gameModel : Game)
+        #fillContent()
+    }
+
+    class PacmanStatsPanel extends GameStatsPanel{
+        +«create»(gameModel : Game)
+        #fillContent()
+    }
+
+    class PawnIcon implements .javax.swing.Icon{
+        ~{static} SIZE : int = 16
+        -m_color : Color
+        ~«create»(color : Color)
+        +paintIcon(c : Component, g : Graphics, x : int, y : int)
+        +getIconWidth() : int
+        +getIconHeight() : int
+    }
+
+    class GameEndPanel extends .javax.swing.JPanel{
+        +«create»(controller : GameController, gameModel : Game, winner : PlayerModel)
+    }
 }
 
 package model{
 
-    class Board{
-        -m_gums : int
-        -m_gumsOnBoard : boolean[]
-        -m_boardSize : int
-        +«create»(size : int)
-        +movePawn(startPosition : Position, endPosition : Position)
-        +placeWall(position : Position, Orientation orientation)
-        +getBoardWidth() : int
-        +getBoardHeight() : int
-        +canMove(position : Position, side : Side): boolean
-        +canReach(startingPos : Position, destPos : Position) : boolean
-        +hasWall(position : Position, orientation : Orientation): boolean
-        +getRemainingGums() : int
-        +getOppositeSide(side : Side) : Side
-        +isOnSide(pawn : PawnModel, side : Side) : boolean
-        +posToIndex(pos : Position) : int
-        +posInsideBoard(pos : Position) : boolean
-        +hasPawn(Position position) : boolean
-    }
-
     class Game{
+        -{static} GUM_STEPS : int = 3
+        +{static} FOUR_PLAYERS_WALLS : int = 5
         -m_gameEnded : boolean
+        -m_currentPlayerIndex : int
         -m_round : int
-        +incrementRound(amount : int)
-        +isGameEnded() : boolean
+        -m_steps : int
+        +«create»()
+        +addObserver(observer : GameObserver)
+        +setupNewGame(config : GameConfig)
+        +setupNormal(numberPlayers : int, walls : int)
+        +setupPacman()
         +restartGame()
-        +setupNewGame(gameConfig : GameConfig)
-        +getPlayers() :PlayerModel[]
+        +backToMenu()
         +getBoard() : Board
-        +getCurrentPlayer() :PlayerModel
-        +getWinner() :PlayerModel
-        +moveTo(action : ActionPawn)
-        +placeWall(action : ActionWall)
+        +getGameMode() : GameMode
+        +getPacman() : PacmanPlayer
+        +getPlayers() : ArrayList<PlayerModel>
+        +getCurrentPlayer() : PlayerModel
+        +getWinner() : PlayerModel
+        +isGameEnded() : boolean
+        +getRound() : int
+        +incrementRound(amount : int)
+        +findSide(from : Position, to : Position) : Side
+        +nextTurn()
+        +moveTo(destination : Position) : boolean
+        +hasWall(wall : Wall) : boolean
+        +canPlaceWall(wall : Wall) : boolean
+        +placeWall(wall : Wall) : boolean
         +setWallPlacingStrategy(strategy : WallPlacingStrategy)
-        +addObserver()
+        ~seesPacman(ghost : PlayerModel) : boolean
+        ~ghostEaten(ghost : PlayerModel)
+        ~pacmanCaught(pacman : PlayerModel, ghost : PlayerModel)
+        -moveNormal(player : PlayerModel, position : Position, destination : Position, side : Side) : boolean
+        -movePacman(player : PlayerModel, position : Position, destination : Position, side : Side) : boolean
+        -addPlayer(player : PlayerModel)
+        -endGame(winner : PlayerModel)
+        -resetRound()
         -notifyNewGame()
-        -notifyGameEnded(winner :PlayerModel)
+        -notifyGameEnded()
+        -notifyBackToMenu()
     }
 
     interface GameObserver{
         +updateNewGame()
-        +updateGameEnded(winner :PlayerModel)
+        +updateGameEnded(winner : PlayerModel)
+        +updateBackToMenu()
+    }
+
+    interface TurnObserver{
+        +updateHumanTurn(player : PlayerModel)
     }
 
     class GameConfig{
-        -m_gameMode
-        -m_boardSize
-        -m_numberPlayer
-        +«create»(gameMode : GameMode, boardSize : SizeBoard, numberPlayer : int)
+        -m_boardSize : int
+        -m_numberPlayer : int
+        -m_numberWalls : int
+        +«create»(gameMode : GameMode, boardSize : SizeBoard, numberPlayer : int, numberWalls : int, strategy : WallPlacingStrategy)
         +getBoardSize() : int
         +getNumberPlayer() : int
+        +getNumberWalls() : int
         +getGameMode() : GameMode
-        +setPlacingStrategy(placingStrategy : WallPlacingStrategy)
-
+        +getPlacingStrategy() : WallPlacingStrategy
     }
 
-'    class Slot{
-'        - m_hasPawn : boolean
-'        - m_hasWall : boolean
-'        - m_hasPacGum : boolean
-'        +«create»()
-'        +getPawn() :PawnModel
-'        +getWall() : Wall
-'        +setPawn(pawn : PawnModel)
-'        +setWall(wall : Wall)
-'        +hasPacGum() : boolean
-'        +useGum()
-'        +getWallOrientation() : Orientation
-'    }
+    class Board{
+        -m_boardSize : int
+        +«create»(size : int)
+        +getBoardWidth() : int
+        +getBoardHeight() : int
+        +posInsideBoard(position : Position) : boolean
+        +posToIndex(position : Position) : int
+        +sideAsPosition(side : Side) : Position
+        +getOppositeDirection(side : Side) : Side
+        +isOnSide(pawn : PlayerModel, side : Side) : boolean
+        +addPawn(pawn : PlayerModel, position : Position)
+        +removePawn(pawn : PlayerModel)
+        +getPawnAt(position : Position) : PlayerModel
+        +hasPawn(position : Position) : boolean
+        +movePawn(start : Position, end : Position)
+        +canMove(position : Position, side : Side) : boolean
+        +canReach(start : Position, destination : Position) : boolean
+        +hasLineOfSight(from : Position, to : Position) : boolean
+        +hasWall(position : Position, orientation : Orientation) : boolean
+        +canPlaceWall(wall : Wall) : boolean
+        +placeWall(position : Position, orientation : Orientation) : boolean
+        +placeGum(position : Position)
+        +hasGum(position : Position) : boolean
+        +removeGum(position : Position)
+        +getRemainingGums() : int
+        -neighbour(position : Position, side : Side) : Position
+        -isBlockedByWall(position : Position, side : Side) : boolean
+    }
 
-    enum SizeBoard{
-        BIG = 11
-        SMALL = 9
-     }
+    abstract class PlayerModel{
+        -m_remainingWalls : int
+        -m_placedWalls : int
+        -m_lives : int
+        -m_moveCount : int
+        +«create»(startingSide : Side, walls : int, lives : int)
+        +getStartingSide() : Side
+        +getGoalSide() : Side
+        +getPosition() : Position
+        +setPosition(position : Position)
+        +getX() : int
+        +getY() : int
+        +getRemainingWalls() : int
+        +decreaseRemainingWalls()
+        +getPlacedWalls() : int
+        +getMoveCount() : int
+        +incrementMove()
+        +getLives() : int
+        +decreaseLives() : int
+        +isAlive() : boolean
+        +revive()
+        #setLives(lives : int)
+        +addTurnObserver(observer : TurnObserver)
+        #notifyHumanTurn()
+        +{abstract} getMaxSteps() : int
+        +getStepsForTurn(game : Game) : int
+        +{abstract} canMoveOnto(other : PlayerModel) : boolean
+        +canBeReachedByPacman() : boolean
+        +canBeReachedByGhost() : boolean
+        +moveOnto(other : PlayerModel, game : Game) : boolean
+        +reachedByPacman(pacman : PlayerModel, game : Game) : boolean
+        +reachedByGhost(ghost : PlayerModel, game : Game) : boolean
+        +canWalkOnGum() : boolean
+        +eatGum()
+        +endTurn()
+    }
+
+    class PawnPlayer extends PlayerModel{
+        +«create»(startingSide : Side, walls : int)
+        +getMaxSteps() : int
+        +canMoveOnto(other : PlayerModel) : boolean
+    }
+
+    class PacmanPlayer extends PlayerModel{
+        ~m_gumEaten : int
+        -m_powered : boolean
+        +«create»(startingSide : Side)
+        +getMaxSteps() : int
+        +getGumsEaten() : int
+        +eatGum()
+        +endTurn()
+        +canMoveOnto(other : PlayerModel) : boolean
+        +canBeReachedByGhost() : boolean
+        +moveOnto(other : PlayerModel, game : Game) : boolean
+        +reachedByGhost(ghost : PlayerModel, game : Game) : boolean
+    }
+
+    class GhostPlayer extends PlayerModel{
+        -{static} GHOST_LIVES : int = 1
+        -{static} FRENZY_STEPS : int = 2
+        +«create»(startingSide : Side)
+        +getMaxSteps() : int
+        +getStepsForTurn(game : Game) : int
+        +revive()
+        +canMoveOnto(other : PlayerModel) : boolean
+        +canBeReachedByPacman() : boolean
+        +canWalkOnGum() : boolean
+        +moveOnto(other : PlayerModel, game : Game) : boolean
+        +reachedByPacman(pacman : PlayerModel, game : Game) : boolean
+    }
 
     interface WallPlacingStrategy{
-        +getWallsToPlace() : ActionWall[6]
+        +getWallsToPlace() : ActionWall[]
     }
 
     class FixedWallPlacing implements WallPlacingStrategy{
-        +getWallsToPlace() : ActionWall[6]
+        +getWallsToPlace() : ActionWall[]
     }
 
-    class RandomWallPlacing implements WallPlacingStrategy{
-        +getWallsToPlace() : ActionWall[6]
+    class ActionWall{
+        +«create»(position : Position, orientation : Orientation)
+        +getPosition() : Position
+        +getOrientation() : Orientation
     }
 
-    class ManualWallPlacing implements WallPlacingStrategy{
-        +getWallsToPlace() : ActionWall[6]
-        +setWallsToPlace(walls : ActionWall[6])
+    class Wall{
+        +«create»(position : Position, orientation : Orientation)
+        +getPosition() : Position
+        +getX() : int
+        +getY() : int
+        +getOrientation() : Orientation
     }
-
-'    interface MovingStrategy implements WallPlacingStrategy{
-'        +getNextMove(board : Board) : Action
-'    }
 
     class Position{
         -m_posX : int
         -m_posY : int
         +«create»(x : int, y : int)
-        +getX(): int
-        +getY(): int
+        +getX() : int
+        +getY() : int
+        +equals(other : Object) : boolean
+        +hashCode() : int
+        +toString() : String
     }
 
-    interface TurnObserver{
-        +updateHumanTurn(player :PlayerModel)
-'        +updateEndTurn(action : Action)
+    enum GameMode{
+        NORMAL
+        PACMAN
     }
 
-
-'    abstract class Action{
-'        «create»()
-'    }
-
-    class ActionWall {
-        «create»(position :Position, orientation : Orientation)
-        +getWallPosition() : Position
-        +getOrientation() : Orientation
-   }
-'
-'    class ActionPawn {
-'        «create»(pawn : PawnModel, destination : Position)
-'        +getDestination() : Position
-'   }
-
-    abstract class PlayerModel {
-        -m_remainingWalls : int
-        -m_swingColor : Color
-        «create»()
-        «create»(numberWall : int)
-        +getPosition() : Position
-        +getMaxSteps() : int
-
-        +getRemainingWalls() : int
-        +playTurn(board : Board)
-        #notifyHumanTurn()
-        +getStartingSide() : Side
-        +getColor() : Color
-        +isGumEaten() : boolean
+    enum SizeBoard{
+        SMALL
+        BIG
     }
 
-    class PacmanPlayer extends PlayerModel{
-        -m_gumEaten : boolean
-        «create»(numberWall : int)
-    }
-
-    class GhostPlayer extends PlayerModel{
-        «create»(numberWall : int)
-    }
-
-    class PawnPlayer extends PlayerModel{
-        «create»(numberWall : int)
-    }
-
-'    abstract class BotPlayer extends PlayerModel{
-'        «create»()
-'        «create»(numberWall : int)
-'    }
-
-'    class PawnModel{
-'        -m_pacmanLife : int
-'        +«create»(type : PawnType)
-'        +decreaseLife() : int
-'        +getPosition() : Position
-'        +setPosition(newPosition : Position)
-'        +addObserver(observer : TurnObserver)
-'        -notifyObservers()
-'    }
-'
-'    class PawnStrategy implements MovingStrategy{
-'        +«create»()
-'        +getNextMove(board : Board) : Action
-'    }
-
-'    class Level1GhostStrategy implements MovingStrategy{
-'         +«create»()
-'         +getNextMove(board : Board) : Action
-'    }
-
-'    class Level2GhostStrategy implements MovingStrategy{
-'         +«create»()
-'         +getNextMove(board : Board) : Action
-'    }
-
-'
-'    class PacmanStrategy implements MovingStrategy{
-'        -m_pacGumEaten : boolean
-'        +«create»()
-'        +getNextMove(board : Board) : Action
-'        +eatGum()
-'    }
-
-    class Wall{
-        +getDirection(): Orientation
-        +getPosition() : Position
-        +setPosition(pos : Position)
+    enum Side{
+        MIDDLE
+        NORTH
+        SOUTH
+        EAST
+        WEST
     }
 
     enum Orientation{
@@ -240,74 +340,60 @@ package model{
         HORIZONTAL
         VERTICAL
     }
-
-'    enum PawnType{
-'        PACMAN
-'        PAWN
-'        GHOST
-'    }
-
-    enum Side{
-        NORTH
-        SOUTH
-        EAST
-        WEST
-    }
-
-    enum GameMode{
-        PACMAN
-        NORMAL
-    }
 }
 
-package controller{
-    class GameController{
-        +«create»(game : Game)
-        +canReach(position : Position)
-        +movePawn(action : ActionPawn)
-        +placeWall(action : ActionWall)
-    }
-
- }
-'Board o--> "*\n-m_slots" Slot
-'Board o--> "*\n-m_paws" PawnModel
-'Board ..> Slot : <<creates>>
-Board o--> "*\n-m_pawns" PlayerModel
-Board *-->  "*\n-m_walls" Wall
-'Slot *--> "1\n-m_pawn" PawnModel
-Wall o--> "1\n-m_direction" Orientation
-Wall o--> "1\n-m_position" Position
-'PawnModel *--> "1\n-m_type" PawnType
-'PawnModel *--> "1\n-m_position" Position
-'MovingStrategy .up.> Action : <<creates>>
-'MovingStrategy .up.> Board : <<uses>>
-'PlayerModel .left.> Action : <<use>>
-PlayerModel *--> "1\n-m_startingSide" Side
-'PlayerModel o--> "*\n-m_pawn" PawnModel
-PlayerModel *--> "*\n-m_turnObservers" model.TurnObserver
-PlayerModel *--> "*\n-m_position" Position
-'BotPlayer *--> "*\n-m_botStrategy"MovingStrategy
-'ActionPawn o--> "1\n-m_destination" Position
-'Action o--> "1\n -m_position" Position
-ActionWall o--> "1\n -m_position" Position
-ActionWall o--> "1\n -m_orientation" Orientation
+' --- Main ---
 Main ..> Game : <<creates>>
 Main ..> GameController : <<creates>>
 Main ..> GameWindow : <<creates>>
-GameController o--> "1\n-m_game" Game
-Game ..> GameConfig : <<uses>>
-Game o--> "*\n -m_players" PlayerModel
-Game o--> "1\n -m_gameMode" GameMode
-Game o--> "*\n-m_gameObservers" GameObserver
-Game o--> "1\n-m_board" Board
-Game o--> "1\n -m_placingStrategy" WallPlacingStrategy
-GameWindow ..> GameConfig : <<creates>>
-GameConfig o--> "1\n-m_gameMode" GameMode
-'GameWindow ..> JPanel : <<uses>>
-ManualWallPlacing *--> "6\n-m_walls" ActionWall
-GameBoardPanel .up.> GameController : <<uses>>
-GameBoardPanel .up.> ManualWallPlacing : <<creates>>
-GameBoardPanel ..> SizeBoard : <<uses>>
-GameBoardPanel o--> "1\n-m_walls" ActionWall
+
+' --- controleur ---
+GameController --> "1\n-m_game" Game
+
+' --- vue ---
+GameWindow --> "1\n-m_controller" GameController
+GameWindow --> "1\n-m_gameModel" Game
+GameWindow *--> "0..1\n-m_boardPanel" GameBoardPanel
+GameWindow *--> "0..1\n-m_endPanel" GameEndPanel
+GameWindow ..> GameConfigurationPanel : <<creates>>
+GameConfigurationPanel ..> GameController : <<uses>>
+GameConfigurationPanel ..> GameConfig : <<creates>>
+GameConfigurationPanel ..> FixedWallPlacing : <<creates>>
+GameBoardPanel --> "1\n-m_controller" GameController
+GameBoardPanel --> "1\n-m_gameModel" Game
+GameBoardPanel *--> "*\n-m_cells" CellButton
+GameBoardPanel *--> "1\n-m_statsPanel" GameStatsPanel
+GameBoardPanel ..> NormalStatsPanel : <<creates>>
+GameBoardPanel ..> PacmanStatsPanel : <<creates>>
+GameBoardPanel ..> Wall : <<creates>>
+GameStatsPanel --> "1\n#m_gameModel" Game
+GameStatsPanel ..> PawnIcon : <<creates>>
+GameEndPanel ..> GameController : <<uses>>
+GameEndPanel ..> Game : <<uses>>
+
+' --- modele ---
+Game o--> "*\n-m_observers" GameObserver
+Game --> "0..1\n-m_config" GameConfig
+Game --> "1\n-m_gameMode" GameMode
+Game *--> "1\n-m_board" Board
+Game *--> "*\n-m_players" PlayerModel
+Game --> "0..1\n-m_pacman" PacmanPlayer
+Game --> "0..1\n-m_winner" PlayerModel
+Game --> "0..1\n-m_strategy" WallPlacingStrategy
+Game *--> "*\n-m_startPositions" Position
+GameConfig --> "1\n-m_gameMode" GameMode
+GameConfig --> "1\n-m_wallPlacingStrategy" WallPlacingStrategy
+GameConfig ..> SizeBoard : <<uses>>
+Board o--> "*\n-m_pawns" PlayerModel
+Board *--> "*\n-m_walls" Wall
+Board *--> "*\n-m_gumsOnBoard" Position
+PlayerModel --> "1\n-m_startingSide" Side
+PlayerModel --> "1\n-m_position" Position
+PlayerModel o--> "*\n-m_turnObservers" TurnObserver
+Wall --> "1\n~m_pos" Position
+Wall --> "1\n~m_orientation" Orientation
+ActionWall --> "1\n-m_position" Position
+ActionWall --> "1\n-m_orientation" Orientation
+FixedWallPlacing ..> ActionWall : <<creates>>
 
 @enduml

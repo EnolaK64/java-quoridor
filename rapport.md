@@ -1,34 +1,152 @@
-## Rapport de justification des choix de conception UML
+# Rapport – 2ème rendu
 
-Ce document présente les principaux choix architecturaux et de conception retenus pour notre application, tels qu'illustrés dans le diagramme de classes PlantUML. L'objectif de cette modélisation est de favoriser la modularité, la maintenabilité et l'efficacité d'exécution tout en respectant l'architecture MVC.
-
----
-
-### 1. Découplage de l'interface graphique via le patron _Observer_
-
-Pour respecter l'architecture MVC le `model` ne doit pas dépendre directement des composants graphiques (`view`), la communication des événements du jeu vers l'affichage repose sur le patron de conception **Observer**.
-
-- **Observation de l'état global de la partie (`GameObserver`)** : des classes telles que `GameWindow` et `GamePanel` implémentent `GameObserver` afin d'être notifiées des changements majeurs du cycle de vie de la partie (`updateNewGame()`, `updateGameEnded(...)`). La vue peut ainsi réagir de manière réactive sans que la logique du jeu ait à connaître l'implémentation concrète de l'interface.
-- **Observation du tour de jeu (`TurnObserver`)** : la classe `GamePanel` implémente également `TurnObserver` pour signaler à la couche de présentation qu'une action est attendue ou qu'un tour vient de s'achever (`updateHumanTurn()`, `updateEndTurn(...)`).
-- **Avantage architectural** : ce mécanisme limite le couplage entre le modèle et la vue, facilite l'évolution de l'interface utilisateur.
+Ce rapport présente les choix de conception faits depuis le 1er rendu et explique pourquoi certains choix annoncés au 1er rendu ont évolué. Le diagramme de classes `diagram.puml` représente l'application telle qu'elle est codée sur cette branche.
 
 ---
 
-### 2. Flexibilité des comportements grâce au patron _Strategy_
+## 1. Ce qui est fait
 
-Afin d'éviter l'accumulation de conditions complexes et de faciliter l'ajout de nouveaux comportements, deux hiérarchies fondées sur le patron **Strategy** ont été introduites dans le package `model` :
+| Règle | Niveau atteint |
+| --- | --- |
+| C1 – Taille du plateau (9×9 ou 11×11) | 2 |
+| C2 – Nombre de murs (8, 10 ou 12 par joueur) | 2 |
+| C3 – Placement des murs (pas de mur sur un autre mur) | 2 |
+| C4 – Déplacement des pions (les murs bloquent) | 2 |
+| C5 – Détection de la fin de partie | fait |
+| C6 – Recommencer une partie sans relancer l'application | 2 |
+| D1 – Partie à 4 joueurs | fait |
+| F1 – Placement des 6 murs en mode Pac-Man | non fait (voir partie 5) |
+| F2 – Déplacement de Pac-Man (2 cases, 3 après une pac-gomme) | 2 |
+| F3 – Déplacement des fantômes (2 cases avec Pac-Man en ligne de mire) | 2 |
+| F4 – Manger un fantôme (il est éliminé) | 1 |
+| F5 – Manger Pac-Man (vie perdue, plateau réinitialisé sauf les pac-gommes) | 2 |
+| F6 – Conditions de victoire (pac-gommes / vies) | 2 |
+| G1 – Écran de configuration | fait (sans l'option « contre l'ordinateur ») |
+| G3 / G4 – Écran principal et écran de fin | fait |
 
-- **Stratégies de déplacement (`MovingStrategy`)** : cette interface définit la méthode `getNextMove(board : Board) : Action` et est déclinée en plusieurs implémentations concrètes (`PawnStrategy`, `PacmanStrategy`, ainsi que différents niveaux de stratégies pour les fantômes : `Level1GhostStrategy`, `Level2GhostStrategy`). Associée à `BotPlayer` (via `-m_botStrategy`), cette structure permet de faire varier dynamiquement l'intelligence ou le comportement de déplacement des entités automatisées sans altérer la classe du joueur. Le mode « ordinateur » étant désormais un bonus, il est anticipé dans le modèle mais ne sera pas implémenté en priorité.
-- **Stratégies de placement de murs (`WallPlacingStrategy`)** : déclinée en `FixedWallPlacing`, `RandomWallPlacing` et `ManualWallPlacing` , elle permet de définir les différentes configuration des placement des mur pour la version pacman.
-- **Avantage architectural** : le système respecte le principe ouvert/fermé (_Open/Closed Principle_), puisqu'il devient possible d'introduire de nouvelles règles de décision ou de nouveaux niveaux de difficulté en ajoutant simplement une nouvelle classe implémentant l'interface correspondante.
+Le détail de ce qui n'est pas fait est donné en partie 5.
 
 ---
 
-### 3. Dénormalisation contrôlée et données dérivées pour simplifier l'accès
+## 2. Évolutions par rapport au 1er rendu
 
-Bien que certaines informations puissent être recalculées à partir d'autres structures du modèle, le choix a été fait de conserver certains attributs dérivés ou résumés afin de privilégier la simplicité d'usage et les performances :
+### 2.1 Les pions sont les joueurs (suppression de `Slot`, `PawnModel` et `PawnType`)
 
-- **Comptage des pac-gommes sur le plateau (`Board`)** : le plateau maintient l'attribut `-m_gums : int` et expose `getRemainingGums() : int`. Plutôt que de parcourir l'ensemble des cases (`Slot`) du plateau à chaque vérification pour savoir s'il reste des gommes à collecter, cette information est immédiatement accessible en temps constant.
-- **Autres indicateurs d'état** : de la même manière, des attributs comme `-m_remainingWalls : int` dans `PlayerModel` évitent des calculs répétitifs ou des parcours de collections inutiles lors des vérifications de règles ou d'affichage.
-- **Compromis de conception** : cette légère redondance d'information améliore la lisibilité et la rapidité des requêtes d'état, à condition de veiller rigoureusement à la cohérence de ces attributs lors des opérations qui modifient l'état du jeu (par exemple lors de la consommation d'une gomme ou du placement d'un mur).
+Au 1er rendu, le plateau était un tableau de cases `Slot`, chacune contenant un `PawnModel` typé par l'énumération `PawnType` (PACMAN, GHOST, PAWN).
 
+Nous avons supprimé ces trois classes :
+- **Un joueur n'a qu'un pion.** `PawnModel` doublait donc `PlayerModel` sans rien apporter. La position est maintenant portée directement par `PlayerModel`.
+- **`PawnType` obligeait à tester le type** (`if (type == PACMAN) ... else ...`) partout où les règles diffèrent. Nous l'avons remplacé par des sous-classes de `PlayerModel` (`PawnPlayer`, `PacmanPlayer`, `GhostPlayer`) qui portent leurs propres règles (voir 3.1).
+- **`Board` garde des listes plutôt qu'une grille de `Slot`** : la liste des pions (`m_pawns`), celle des murs (`m_walls`) et celle des cases contenant une pac-gomme (`m_gumsOnBoard`). Une case du plateau n'a pas de comportement propre : une `Position` suffit pour la désigner. `Position` redéfinit `equals` et `hashCode` pour pouvoir être cherchée dans ces listes.
+
+Conséquence sur le point 3 du 1er rendu (« dénormalisation ») : le compteur `m_gums` a disparu. Le nombre de pac-gommes restantes est la taille de la liste `m_gumsOnBoard`, ce qui supprime le risque d'incohérence entre le compteur et le plateau.
+
+### 2.2 `Vector2D` et `Direction` remplacés par `Position` et `Side`
+
+- `Position` (x, y) remplace `Vector2D` : nous n'avions besoin que de coordonnées, pas d'opérations vectorielles.
+- `Side` (NORTH, SOUTH, EAST, WEST, MIDDLE) remplace `Direction`. Elle sert à la fois de côté de départ d'un joueur (MIDDLE pour Pac-Man) et de direction d'un déplacement d'une case.
+
+### 2.3 Suppression de `Action` / `ActionPawn`
+
+Le contrôleur transmet directement au modèle ce que l'utilisateur a choisi : la case d'arrivée (`GameController.movePawn(Position)`) ou le mur (`GameController.placeWall(Wall)`). C'est `Game` qui vérifie que le coup est légal. Les classes `Action` n'apportaient qu'une couche d'emballage supplémentaire.
+
+`ActionWall` reste utilisé par la stratégie de placement des murs (`WallPlacingStrategy.getWallsToPlace()`).
+
+### 2.4 Abandon du joueur ordinateur (partie E)
+
+La partie E est devenue optionnelle et nous avons choisi de ne pas la faire, pour nous concentrer sur les règles du jeu et l'interface. `HumanPlayer`, `BotPlayer`, `MovingStrategy` et les stratégies de fantômes (`Level1GhostStrategy`, `Level2GhostStrategy`, `PacmanStrategy`, `PawnStrategy`) ne sont donc pas dans le diagramme.
+
+Le patron Strategy prévu au 1er rendu resterait la bonne approche pour l'ajouter : un `BotPlayer` qui délègue le choix de son coup à une `MovingStrategy`.
+
+### 2.5 Organisation de la vue
+
+- **`InterfacePanelFactory` est remplacée par un `CardLayout`** dans `GameWindow`. La fenêtre passe d'un écran à l'autre (configuration, partie, fin de partie) en réagissant aux notifications du modèle.
+- **`GamePanel` est découpé** en plusieurs classes, chacune avec un rôle :
+  - `GameBoardPanel` : le plateau (cases et murs) ;
+  - `CellButton` : une case, qui dessine le pion et la pac-gomme ;
+  - `GameStatsPanel` et ses deux sous-classes `NormalStatsPanel` / `PacmanStatsPanel` : le panneau d'informations à côté du plateau, différent selon le mode ;
+  - `GameEndPanel` : l'écran de fin (gagnant, déplacements, murs posés, boutons « Rejouer » et « Retour au menu ») ;
+  - `GameConfigurationPanel` : l'écran de configuration.
+- **`GameObserver` a une notification de plus**, `updateBackToMenu()`, pour revenir à l'écran de configuration.
+- `TurnObserver.updateEndTurn` a été retirée : `updateHumanTurn` suffit pour que la vue se mette à jour à chaque coup.
+
+---
+
+## 3. Nouveaux choix de conception
+
+### 3.1 Les règles propres à chaque pion : polymorphisme et double dispatch
+
+Les règles changent selon le pion qui se déplace **et** le pion qui se trouve sur la case d'arrivée :
+- Pac-Man peut aller sur un fantôme seulement pendant son bonus de pac-gomme, et il le mange ;
+- un fantôme peut aller sur Pac-Man, qui perd alors une vie ;
+- un pion du mode classique ne peut aller sur aucun autre pion.
+
+Pour éviter que `Game` ou `Board` testent le type des pions (`instanceof` ou `PawnType`), nous utilisons un **double dispatch** :
+- **Vérification** : `Board.canMove` demande au pion qui bouge `mover.canMoveOnto(target)`. Le pion qui bouge renvoie la question au pion visé : `canBeReachedByPacman()` ou `canBeReachedByGhost()`.
+- **Action** : `Game` appelle `player.moveOnto(other, game)`, qui appelle `other.reachedByPacman(...)` ou `other.reachedByGhost(...)`. Le pion atteint décide de ce qui se passe (`Game.ghostEaten` ou `Game.pacmanCaught`).
+
+`PlayerModel` donne des comportements par défaut (rien n'est atteignable, rien ne se passe), et chaque sous-classe ne redéfinit que ce qui la concerne. `Game` ne contient aucune condition sur le type des pions : ajouter un nouveau type de pion ne demande pas de modifier `Game` (principe ouvert/fermé).
+
+D'autres règles suivent le même principe :
+- `canWalkOnGum()` : faux pour un fantôme ;
+- `eatGum()` et `endTurn()` : Pac-Man active puis désactive son bonus ;
+- `revive()` : un fantôme mangé revient à la manche suivante ;
+- `getStepsForTurn(game)` : nombre de cases du tour (voir 3.3).
+
+Dans la vue, en revanche, nous comparons simplement le joueur avec `game.getPacman()` (`==`) pour afficher « Pac-Man » ou « Fantôme Nord ». La vue n'applique aucune règle : elle choisit seulement un texte, et cette comparaison suffit.
+
+### 3.2 Les déplacements de plusieurs cases se jouent case par case
+
+Quand un pion a plusieurs cases à faire (Pac-Man 2 cases, 3 après une pac-gomme, un fantôme frénétique 2 cases), il rejoue simplement : il avance d'une case voisine à chaque clic. La vue n'affiche pas toutes les cases d'arrivée possibles.
+
+- **Le code est plus simple et la vue n'a aucun état** : après chaque pas, elle recolore seulement les cases voisines accessibles (`refreshReachableCells`, qui utilise `Board.canMove`).
+- **Le seul état est côté modèle** : le compteur `m_steps` de `Game`, diminué à chaque pas. Quand il arrive à 0, `nextTurn()` passe au joueur suivant.
+- **Les règles qui dépendent du pas s'appliquent naturellement** : une pac-gomme arrête le déplacement normal et donne 3 cases de bonus, Pac-Man mange un fantôme en cours de bonus, un fantôme attrape Pac-Man dès qu'il arrive sur sa case.
+
+### 3.3 Mode frénétique des fantômes (F3)
+
+- `Board.hasLineOfSight(from, to)` : les deux cases sont sur la même ligne ou la même colonne, et aucun mur ne les sépare. La vérification des murs entre deux cases voisines (`isBlockedByWall`) est partagée avec `canMove`.
+- `GhostPlayer.getStepsForTurn(game)` renvoie 2 si `game.seesPacman(this)`, sinon 1. `Game` appelle `getStepsForTurn` au début de chaque tour, pour tous les pions.
+
+### 3.4 Panneaux d'informations : méthode patron
+
+`GameStatsPanel` (abstraite) gère le cadre, le titre et la mise en forme des lignes. Sa méthode `refresh()` vide le panneau puis appelle `fillContent()`, abstraite, que chaque mode redéfinit :
+- `NormalStatsPanel` : joueur dont c'est le tour, murs restants, déplacements ;
+- `PacmanStatsPanel` : joueur dont c'est le tour, vies et pac-gommes mangées de Pac-Man, état de chaque fantôme.
+
+### 3.5 Configuration de la partie
+
+- `GameConfig` regroupe tous les choix de l'écran de configuration (mode, taille du plateau, nombre de joueurs, nombre de murs, stratégie de placement des murs). `Game.setupNewGame(config)` construit la partie à partir de cet objet, et le garde pour « Rejouer ».
+- L'écran de configuration désactive les champs inutiles : le nombre de joueurs et de murs en mode Pac-Man, le nombre de murs à 4 joueurs.
+- À 4 joueurs, chaque joueur a 5 murs, comme dans la règle officielle (`Game.FOUR_PLAYERS_WALLS`). Le choix 8 / 10 / 12 s'applique aux parties à 2 joueurs.
+
+### 3.6 Respect de MVC
+
+- La vue ne modifie jamais le modèle : elle le lit pour s'afficher, et toutes les actions passent par `GameController`.
+- Le modèle ne connaît pas la vue : il prévient ses observateurs (`GameObserver`, `TurnObserver`).
+
+---
+
+## 4. Interprétations des règles du mode Pac-Man
+
+Certains cas ne sont pas précisés par les règles. Voici nos choix :
+
+1. **Pac-Man qui va sur un fantôme sans bonus** : les règles ne le prévoient pas. Nous l'interdisons (la case n'est pas proposée). On aurait aussi pu considérer que Pac-Man se fait attraper.
+2. **Pac-Man qui mange un fantôme pendant son bonus** : les règles disent que la pac-gomme arrête le déplacement, mais ne disent rien de tel pour un fantôme mangé. Pac-Man garde donc ses cases restantes et son bonus jusqu'à la fin du tour : il peut manger plusieurs fantômes dans le même tour.
+3. **Mode frénétique** :
+   - les 2 cases sont 2 pas séparés : le fantôme peut tourner entre les deux, comme Pac-Man ;
+   - la frénésie est décidée une seule fois, au début du tour du fantôme ;
+   - un fantôme ne peut jamais passer par une pac-gomme, même au milieu de son déplacement. Les règles interdisent seulement de s'y arrêter : notre choix est plus strict, mais plus simple ;
+   - les pac-gommes et Pac-Man lui-même ne coupent pas la ligne de mire, seuls les murs la coupent.
+4. **Distinction visuelle entre Pac-Man et les fantômes** : chaque pion a sa couleur, et le panneau d'informations donne la légende (« Pac-Man », « Fantôme Ouest »…). Nous n'avons pas dessiné de forme différente pour Pac-Man.
+
+---
+
+## 5. Ce qui n'est pas fait
+
+Par manque de temps, nous avons préféré terminer et tester les règles de niveau 1 et 2 plutôt que de commencer les niveaux 3 :
+
+- **Partie E** (joueur ordinateur) : abandonnée, voir 2.4.
+- **C3 niveau 3** (interdire un mur qui enferme un joueur) : `Board.canReach` existe mais n'est pas implémentée. Elle ferait un parcours en largeur depuis la position du joueur.
+- **C4 niveau 3** (saut par-dessus un pion) : non fait. Il faudrait que le modèle calcule la liste des cases accessibles au lieu de vérifier seulement les cases voisines.
+- **F1** (placement fixe, aléatoire ou manuel des 6 murs en mode Pac-Man) et **G2** (écran de placement des murs) : la stratégie `FixedWallPlacing` existe mais ne place encore aucun mur.
