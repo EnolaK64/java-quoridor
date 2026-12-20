@@ -9,8 +9,11 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Ecran de fin de partie : indique le gagnant, son nombre de mouvements
- * et son nombre de murs places. La vue ne fait que consulter le modele.
+ * Ecran de fin de partie : indique le gagnant, puis
+ * - mode classique : son nombre de mouvements et de murs places ;
+ * - mode Pac-Man : le score de Pac-Man (pac-gommes mangees)
+ *   et celui des fantomes (nombre de fois ou ils ont mange Pac-Man).
+ * La vue ne fait que consulter le modele.
  */
 public class GameEndPanel extends JPanel {
 
@@ -31,11 +34,21 @@ public class GameEndPanel extends JPanel {
         winnerLabel.setFont(winnerLabel.getFont().deriveFont(Font.BOLD, 20f));
         winnerLabel.setForeground(GameBoardPanel.pawnColor(winner.getStartingSide()));
 
-        JLabel movesLabel = new JLabel("Mouvements : " + winner.getMoveCount());
-        movesLabel.setFont(movesLabel.getFont().deriveFont(16f));
+        // deux lignes de details, selon le mode
+        String firstDetail;
+        String secondDetail;
+        if (gameModel.getGameMode() == GameMode.PACMAN) {
+            firstDetail = "Score de Pac-Man : " + gameModel.getPacman().getGumsEaten() + " pac-gomme(s) mangée(s)";
+            secondDetail = "Score des fantômes : Pac-Man mangé " + gameModel.getPacman().getTimesCaught() + " fois";
+        } else {
+            firstDetail = "Mouvements : " + winner.getMoveCount();
+            secondDetail = "Murs placés : " + winner.getPlacedWalls();
+        }
+        JLabel firstDetailLabel = new JLabel(firstDetail);
+        firstDetailLabel.setFont(firstDetailLabel.getFont().deriveFont(16f));
 
-        JLabel wallsLabel = new JLabel("Murs placés : " + winner.getPlacedWalls());
-        wallsLabel.setFont(wallsLabel.getFont().deriveFont(16f));
+        JLabel secondDetailLabel = new JLabel(secondDetail);
+        secondDetailLabel.setFont(secondDetailLabel.getFont().deriveFont(16f));
 
         // nouvelle partie avec la meme configuration (mode, taille, nombre de joueurs)
         JButton restart = new JButton("Rejouer");
@@ -62,9 +75,9 @@ public class GameEndPanel extends JPanel {
         c.gridy = 1;
         content.add(winnerLabel, c);
         c.gridy = 2;
-        content.add(movesLabel, c);
+        content.add(firstDetailLabel, c);
         c.gridy = 3;
-        content.add(wallsLabel, c);
+        content.add(secondDetailLabel, c);
 
         // les deux boutons cote a cote
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));

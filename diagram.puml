@@ -233,11 +233,13 @@ package model{
     }
 
     class PacmanPlayer extends PlayerModel{
+        -{static} PACMAN_LIVES : Integer = 3
         ~m_gumEaten : Integer
         -m_powered : Boolean
         + <<create>> PacmanPlayer(startingSide : Side)
         +getMaxSteps() : Integer
         +getGumsEaten() : Integer
+        +getTimesCaught() : Integer
         +eatGum()
         +endTurn()
         +canMoveOnto(other : PlayerModel) : Boolean

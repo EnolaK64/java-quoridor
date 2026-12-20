@@ -22,7 +22,8 @@ Ce rapport présente les choix de conception faits depuis le 1er rendu et expliq
 | F5 – Manger Pac-Man (vie perdue, plateau réinitialisé sauf les pac-gommes) | 2 |
 | F6 – Conditions de victoire (pac-gommes / vies) | 2 |
 | G1 – Écran de configuration | fait (sans l'option « contre l'ordinateur ») |
-| G3 / G4 – Écran principal et écran de fin | fait |
+| G3 – Écran principal | fait |
+| G4 – Écran de fin (gagnant, scores de Pac-Man et des fantômes, rejouer) | fait |
 
 Le détail de ce qui n'est pas fait est donné en partie 5.
 
@@ -65,7 +66,7 @@ Le patron Strategy prévu au 1er rendu resterait la bonne approche pour l'ajoute
   - `GameBoardPanel` : le plateau (cases et murs) ;
   - `CellButton` : une case, qui dessine le pion et la pac-gomme ;
   - `GameStatsPanel` et ses deux sous-classes `NormalStatsPanel` / `PacmanStatsPanel` : le panneau d'informations à côté du plateau, différent selon le mode ;
-  - `GameEndPanel` : l'écran de fin (gagnant, déplacements, murs posés, boutons « Rejouer » et « Retour au menu ») ;
+  - `GameEndPanel` : l'écran de fin, avec le gagnant et les boutons « Rejouer » et « Retour au menu ». En mode classique, il affiche les déplacements et les murs posés par le gagnant. En mode Pac-Man, il affiche le score de Pac-Man (pac-gommes mangées, `PacmanPlayer.getGumsEaten()`) et celui des fantômes (nombre de fois où ils ont mangé Pac-Man, `PacmanPlayer.getTimesCaught()`). Ces scores ne changent pas les conditions de victoire : comme dans les règles, ils indiquent seulement comment s'est passée la partie ;
   - `GameConfigurationPanel` : l'écran de configuration.
 - **`GameObserver` a une notification de plus**, `updateBackToMenu()`, pour revenir à l'écran de configuration.
 - `TurnObserver.updateEndTurn` a été retirée : `updateHumanTurn` suffit pour que la vue se mette à jour à chaque coup.

@@ -5,12 +5,13 @@ import model.Side;
 import model.WallPlacingStrategy;
 
 public class PacmanPlayer extends PlayerModel {
+    private static final int PACMAN_LIVES = 3;
     int m_gumEaten;
     // true apres avoir mange une pac-gomme : pendant les cases bonus de ce tour,
     // pac-man peut manger les fantomes
     private boolean m_powered;
     public PacmanPlayer(Side startingSide){
-        super(startingSide, 0, 3);
+        super(startingSide, 0, PACMAN_LIVES);
     }
     @Override
     public void eatGum(){
@@ -19,6 +20,12 @@ public class PacmanPlayer extends PlayerModel {
     }
     public int getGumsEaten() {
         return m_gumEaten;
+    }
+
+    // score des fantomes : chaque fois qu'il est mange, pac-man perd une vie
+    // (ses vies ne sont jamais rendues, voir revive)
+    public int getTimesCaught() {
+        return PACMAN_LIVES - getLives();
     }
 
     @Override
