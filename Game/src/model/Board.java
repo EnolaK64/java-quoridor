@@ -172,10 +172,6 @@ public class Board {
     }
 
 
-    public boolean canReach(Position startingPos, Position destPos) {
-        return false;
-    }
-
     public boolean hasWall(Position position, Orientation orientation) {
         for (Wall wall : m_walls) {
             if (wall.getX() == position.getX()
@@ -191,16 +187,6 @@ public class Board {
         return m_gumsOnBoard.size();
     }
 
-    public Side getOppositeDirection(Side side) {
-        return switch (side) {
-            case Side.NORTH -> Side.SOUTH;
-            case Side.EAST -> Side.WEST;
-            case Side.WEST -> Side.EAST;
-            case Side.SOUTH -> Side.NORTH;
-            case Side.MIDDLE -> Side.MIDDLE;
-        };
-    }
-
     public boolean isOnSide(PlayerModel pawn, Side side) {
         return switch (side) {
             case Side.NORTH -> pawn.getY() == 0;
@@ -211,16 +197,8 @@ public class Board {
         };
     }
 
-    public int posToIndex(Position pos) {
-        return pos.getY() * getBoardWidth() + pos.getX();
-    }
-
     public boolean posInsideBoard(Position pos) {
         return (pos.getX() >= 0 && pos.getY() >= 0) && (pos.getX() < getBoardWidth() && pos.getY() < getBoardHeight());
-    }
-
-    public boolean hasPawn(Position position) {
-        return getPawnAt(position) != null;
     }
 
     public void placeGum(Position pos) {

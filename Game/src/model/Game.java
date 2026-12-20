@@ -17,7 +17,6 @@ public class Game {
     private boolean m_gameEnded;
     private PlayerModel m_winner;
     private int m_currentPlayerIndex;
-    private int m_round;
     private WallPlacingStrategy m_strategy;
     private GameMode m_gameMode;
     private int m_steps;
@@ -51,7 +50,6 @@ public class Game {
         m_gameEnded = false;
         m_winner = null;
         m_currentPlayerIndex = 0;
-        m_round = 0;
 
         if (m_gameMode == GameMode.NORMAL) {
             setupNormal(config.getNumberPlayer(), config.getNumberWalls());
@@ -137,18 +135,6 @@ public class Game {
         return m_board.hasWall(wall.getPosition(), wall.getOrientation());
     }
 
-    public int getRound() {
-        return m_round;
-    }
-
-    public PlayerModel getWinner() {
-        return m_winner;
-    }
-
-    public boolean isGameEnded() {
-        return m_gameEnded;
-    }
-
     public Side findSide(Position from, Position to) {
         int x = to.getX() - from.getX();
         int y = to.getY() - from.getY();
@@ -174,9 +160,6 @@ public class Game {
         int tries = 0;
         do {
             m_currentPlayerIndex = (m_currentPlayerIndex + 1) % m_players.size();
-            if (m_currentPlayerIndex == 0) {
-                incrementRound(1);
-            }
             tries++;
         } while (!getCurrentPlayer().isAlive() && tries < m_players.size());
 
@@ -308,10 +291,6 @@ public class Game {
 
     public PlayerModel getCurrentPlayer() {
         return m_players.get(m_currentPlayerIndex);
-    }
-
-    public void incrementRound(int amount) {
-        m_round = m_round + amount;
     }
 
     private void endGame(PlayerModel winner) {

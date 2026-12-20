@@ -39,9 +39,4 @@ public class Position {
     public int hashCode() {
         return Objects.hash(m_posX, m_posY);
     }
-
-    @Override
-    public String toString() {
-        return "(x: " + getX() + ": y " + getY() + ")";
-    }
 }

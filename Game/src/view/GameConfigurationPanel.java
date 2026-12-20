@@ -33,13 +33,11 @@ public class GameConfigurationPanel extends JPanel {
 
         m_twoPlayers.addActionListener(actionEvent -> {
             m_numberPlayers = 2;
-            System.out.println("2");
             updateEnabledFields();
         });
 
         m_fourPlayers.addActionListener(actionEvent -> {
             m_numberPlayers = 4;
-            System.out.println("4");
             updateEnabledFields();
         });
 

@@ -9,9 +9,6 @@ public class GameController {
         m_game = game;
     }
 
-    public void startGame(GameConfig config) {
-        m_game.setupNewGame(config);
-    }
     public void restartGame() {
         m_game.restartGame();
     }
