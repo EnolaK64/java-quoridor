@@ -3,11 +3,10 @@
 Game
 Player
 HumanPlayer
-PawnModel
 PawnType
-Vector2D
 TurnObserver
 GameController
+RandomWallPlacing
 
 MovingStrategy
 Level1GhostStrategy
@@ -26,7 +25,6 @@ GameConfiguratorPanel
 WallPlacingStrategy
 Board
 FixedWallPlacing
-RandomWallPlacing
 ManualWallPlacing
 ActionWall
 GameConfig

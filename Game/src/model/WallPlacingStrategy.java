@@ -1,6 +1,7 @@
 package model;
 
+import java.util.List;
+
 public interface WallPlacingStrategy {
-    
-    public ActionWall[] getWallsToPlace();
+    List<Wall> getWallsToPlace();
 }
