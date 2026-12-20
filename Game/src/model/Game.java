@@ -58,7 +58,7 @@ public class Game {
             setupPacman();
         }
 
-        m_steps = getCurrentPlayer().getMaxSteps();
+        m_steps = getCurrentPlayer().getStepsForTurn(this);
 
         notifyNewGame();
         // apres notifyNewGame : la vue du plateau vient d'etre créée et abonnée aux joueurs
@@ -178,7 +178,7 @@ public class Game {
             tries++;
         } while (!getCurrentPlayer().isAlive() && tries < m_players.size());
 
-        m_steps = getCurrentPlayer().getMaxSteps();
+        m_steps = getCurrentPlayer().getStepsForTurn(this);
         getCurrentPlayer().notifyHumanTurn();
     }
 
@@ -259,6 +259,11 @@ public class Game {
         return false;
     }
 
+    // appele par GhostPlayer.getStepsForTurn : le fantome voit-il pac-man en ligne droite ?
+    boolean seesPacman(PlayerModel ghost) {
+        return m_pacman != null && m_board.hasLineOfSight(ghost.getPosition(), m_pacman.getPosition());
+    }
+
     // appele par GhostPlayer.reachedByPacman : le fantome mange est retire du plateau
     void ghostEaten(PlayerModel ghost) {
         ghost.decreaseLives();
@@ -322,7 +327,7 @@ public class Game {
             m_board.addPawn(player, m_startPositions.get(i));
         }
         m_currentPlayerIndex = 0; //for pacman
-        m_steps = getCurrentPlayer().getMaxSteps();
+        m_steps = getCurrentPlayer().getStepsForTurn(this);
         getCurrentPlayer().notifyHumanTurn();
 
     }

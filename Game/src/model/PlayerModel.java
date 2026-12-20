@@ -12,7 +12,6 @@ public abstract class PlayerModel {
     private int m_moveCount;
     private int m_placedWalls;
     private ArrayList<TurnObserver> m_turnObservers = new ArrayList<>();
-    private String m_swingcolor;
     private Position m_position;
 
     public PlayerModel(Side m_startingSide, int numberWalls, int lives) {
@@ -62,9 +61,6 @@ public abstract class PlayerModel {
         }
     }
 
-    public String getcolor() {
-        return m_swingcolor;
-    }
 
     public boolean isAlive() {
         if (m_lives > 0) {
@@ -109,6 +105,14 @@ public abstract class PlayerModel {
     }
 
     abstract public int getMaxSteps();
+
+    /**
+     * Nombre de cases que ce pion pourra faire pendant le tour qui commence.
+     * Par defaut getMaxSteps() ; un fantome peut en faire plus s'il voit pac-man.
+     */
+    public int getStepsForTurn(Game game) {
+        return getMaxSteps();
+    }
 
     /**
      * Indique si ce pion peut aller sur la case occupee par other.

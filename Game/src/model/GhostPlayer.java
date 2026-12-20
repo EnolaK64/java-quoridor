@@ -5,6 +5,7 @@ import model.Side;
 
 public class GhostPlayer extends PlayerModel {
     private static final int GHOST_LIVES = 1;
+    private static final int FRENZY_STEPS = 2; // mode frenetique
 
     public GhostPlayer(Side startingSide){
         super(startingSide, 0, GHOST_LIVES);
@@ -18,6 +19,12 @@ public class GhostPlayer extends PlayerModel {
     @Override
     public int getMaxSteps() {
         return 1;
+    }
+
+    // mode frenetique : s'il voit pac-man en ligne droite au debut de son tour, il fait 2 cases
+    @Override
+    public int getStepsForTurn(Game game) {
+        return game.seesPacman(this) ? FRENZY_STEPS : getMaxSteps();
     }
 
     @Override

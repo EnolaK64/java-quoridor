@@ -84,38 +84,7 @@ public class Board {
     }
 
     public boolean canMove(Position position, Side side) {
-        Position pos1ToCheck = null;
-        Position pos2ToCheck = null;
-        Position destPosition = null;
-        Orientation orientationToCheck = null;
-// TODO : faire les check en fonction de si c'est pacman ou pas
-        switch (side) {
-            case NORTH:
-                destPosition = new Position(position.getX(), position.getY() - 1);
-                pos1ToCheck = new Position(position.getX(), position.getY() - 1);
-                pos2ToCheck = new Position(position.getX() - 1, position.getY() - 1);
-                orientationToCheck = Orientation.HORIZONTAL;
-                break;
-            case SOUTH:
-                destPosition = new Position(position.getX(), position.getY() + 1);
-                pos1ToCheck = new Position(position.getX(), position.getY());
-                pos2ToCheck = new Position(position.getX() - 1, position.getY());
-                orientationToCheck = Orientation.HORIZONTAL;
-                break;
-            case EAST:
-                destPosition = new Position(position.getX() + 1, position.getY());
-                pos1ToCheck = new Position(position.getX(), position.getY());
-                pos2ToCheck = new Position(position.getX(), position.getY() - 1);
-                orientationToCheck = Orientation.VERTICAL;
-                break;
-
-            case WEST:
-                destPosition = new Position(position.getX() - 1, position.getY());
-                pos1ToCheck = new Position(position.getX() - 1, position.getY());
-                pos2ToCheck = new Position(position.getX() - 1, position.getY() - 1);
-                orientationToCheck = Orientation.VERTICAL;
-                break;
-        }
+        Position destPosition = neighbour(position, side);
 
         // seule la case d'arrivee doit etre dans le plateau :
         // un mur hors plateau n'existe pas, hasWall renvoie deja false
@@ -136,8 +105,71 @@ public class Board {
             return false;
         }
 
-        return !hasWall(pos1ToCheck, orientationToCheck) &&
-                !hasWall(pos2ToCheck, orientationToCheck);
+        return !isBlockedByWall(position, side);
+    }
+
+    /**
+     * Ligne de mire : les deux cases sont sur la meme ligne ou la meme colonne
+     * et aucun mur ne se trouve entre elles. Les pions ne bloquent pas la vue
+     * (regle : un fantome ne bloque pas la ligne de mire d'un autre fantome).
+     */
+    public boolean hasLineOfSight(Position from, Position to) {
+        Side direction;
+        if (from.getX() == to.getX() && from.getY() > to.getY()) {
+            direction = Side.NORTH;
+        } else if (from.getX() == to.getX() && from.getY() < to.getY()) {
+            direction = Side.SOUTH;
+        } else if (from.getY() == to.getY() && from.getX() > to.getX()) {
+            direction = Side.WEST;
+        } else if (from.getY() == to.getY() && from.getX() < to.getX()) {
+            direction = Side.EAST;
+        } else {
+            return false; // ni meme ligne ni meme colonne (ou meme case)
+        }
+
+        // on avance case par case vers la cible : le premier mur rencontré coupe la vue
+        while (!from.equals(to)) {
+            if (isBlockedByWall(from, direction)) {
+                return false;
+            }
+            from = neighbour(from, direction);
+        }
+        return true;
+    }
+
+    // case voisine dans la direction donnee (peut etre hors du plateau)
+    private Position neighbour(Position position, Side side) {
+        int x = position.getX();
+        int y = position.getY();
+        return switch (side) {
+            case NORTH -> new Position(x, y - 1);
+            case SOUTH -> new Position(x, y + 1);
+            case EAST -> new Position(x + 1, y);
+            case WEST -> new Position(x - 1, y);
+            case MIDDLE -> position;
+        };
+    }
+
+    // un mur se trouve-t-il entre la case position et sa voisine dans la direction side ?
+    private boolean isBlockedByWall(Position position, Side side) {
+        int x = position.getX();
+        int y = position.getY();
+        switch (side) {
+            case NORTH:
+                return hasWall(new Position(x, y - 1), Orientation.HORIZONTAL)
+                        || hasWall(new Position(x - 1, y - 1), Orientation.HORIZONTAL);
+            case SOUTH:
+                return hasWall(new Position(x, y), Orientation.HORIZONTAL)
+                        || hasWall(new Position(x - 1, y), Orientation.HORIZONTAL);
+            case EAST:
+                return hasWall(new Position(x, y), Orientation.VERTICAL)
+                        || hasWall(new Position(x, y - 1), Orientation.VERTICAL);
+            case WEST:
+                return hasWall(new Position(x - 1, y), Orientation.VERTICAL)
+                        || hasWall(new Position(x - 1, y - 1), Orientation.VERTICAL);
+            default:
+                return false;
+        }
     }
 
 
