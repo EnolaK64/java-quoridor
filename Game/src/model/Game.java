@@ -268,17 +268,14 @@ public class Game {
 
 
     public boolean placeWall(Wall wall) {
-        if (m_gameEnded) {
-            return false;
+        if (m_gameEnded || !canPlaceWall(wall)) {
+            return false; // mur refuse : le joueur rejoue
         }
         PlayerModel player = getCurrentPlayer();
-        if (player.getRemainingWalls() <= 0) {
-            return false;
-        }
         player.decreaseRemainingWalls();
-        boolean wallPlaced = m_board.placeWall(wall);
+        m_board.placeWall(wall);
         nextTurn();
-        return wallPlaced;
+        return true;
     }
 
     public void setWallPlacingStrategy(WallPlacingStrategy strategy) {
@@ -313,8 +310,24 @@ public class Game {
 
     }
 
+    /**
+     * Le joueur courant peut-il poser ce mur ?
+     * Il lui reste des murs, le mur ne chevauche ni ne croise un autre mur,
+     * et il laisse a chaque joueur un chemin vers son cote d'arrivee (regle officielle).
+     */
     public boolean canPlaceWall(Wall wall) {
-        return getCurrentPlayer().getRemainingWalls() > 0 && m_board.canPlaceWall(wall);
+        if (getCurrentPlayer().getRemainingWalls() <= 0 || !m_board.canPlaceWall(wall)) {
+            return false;
+        }
+        m_board.placeWall(wall); // mur d'essai
+        boolean everyoneCanReach = true;
+        for (PlayerModel player : m_players) {
+            if (!m_board.canReach(player.getPosition(), player.getGoalSide())) {
+                everyoneCanReach = false;
+            }
+        }
+        m_board.removeWall(wall); // on annule l'essai
+        return everyoneCanReach;
     }
 
 }
